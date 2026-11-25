@@ -160,7 +160,7 @@ export function Header() {
 
         {/* Desktop CTA */}
         <a href={RESUME_HREF} download className="hidden md:inline-flex btn-gold px-5 py-2.5 text-sm">
-          Résumé
+          Resume
           <svg className="w-3.5 h-3.5" viewBox="0 0 12 12" fill="none" aria-hidden="true">
             <path d="M6 1v8M2.5 5.5 6 9l3.5-3.5M1.5 11h9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
@@ -216,7 +216,7 @@ export function Header() {
 
         <div className="mt-auto mb-8">
           <a href={RESUME_HREF} download onClick={closeMenu} className="btn-gold w-full px-6 py-4">
-            Download résumé
+            Download resume
           </a>
         </div>
       </div>
