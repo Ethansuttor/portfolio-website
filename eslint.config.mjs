@@ -7,7 +7,7 @@ const eslintConfig = defineConfig([
   ...nextTs,
   // Satori renders OG images from plain <img>; next/image doesn't apply there.
   {
-    files: ["**/opengraph-image.tsx"],
+    files: ["**/opengraph-image.tsx", "src/lib/og.tsx"],
     rules: { "@next/next/no-img-element": "off" },
   },
   // Override default ignores of eslint-config-next.

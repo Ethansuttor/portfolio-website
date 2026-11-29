@@ -212,6 +212,21 @@ Supporting active electrical construction projects, first as an engineering co-o
 
 ---
 
+### River City Rocketry — Avionics Team Member
+**Period:** Current
+**Location:** University of Louisville
+**Type:** Team
+
+UofL's competition rocketry team. Contributes to the electrical avionics of the team's main competition rocket, flown at an annual collegiate launch competition.
+
+**Key Contributions:**
+- Avionics: Electrical avionics for the main competition rocket
+- Certification: Level 1 High Power Rocketry certified — built, flew, and safely recovered a high power rocket to qualify for H and I class motors
+
+**Tags:** Avionics · High Power Rocketry · L1 Certified
+
+---
+
 ### Speed Center for Innovation — SCI Student Worker
 **Period:** Jan 2026 – May 2026
 **Location:** University of Louisville

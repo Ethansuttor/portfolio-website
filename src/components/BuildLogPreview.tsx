@@ -35,11 +35,11 @@ export function BuildLogPreview() {
               >
                 <time dateTime={entry.date} className="text-sm text-on-surface-variant md:pt-1.5">
                   {entry.dateLabel}
-                </time>
+                </time>{" "}
                 <span>
                   <span className="block font-semibold text-on-surface text-lg md:text-xl leading-tight mb-2 group-hover:text-primary">
                     {entry.title}
-                  </span>
+                  </span>{" "}
                   <span className="block text-on-surface-variant leading-relaxed max-w-3xl">{entry.standfirst}</span>
                 </span>
                 <ArrowRightIcon className="hidden md:block w-5 h-5 mt-2 text-primary" />

@@ -28,6 +28,16 @@ export type Project = {
   githubHref: string;
   /** Set when the project has a dated build log to link out to. */
   blogHref?: string;
+  /** <title> for the project page. 50 to 65 characters, keyword first. */
+  seoTitle: string;
+  /** Meta description for the project page. 140 to 160 characters. */
+  seoDescription: string;
+  /** Extra search terms for the TechArticle schema, on top of the tech stack. */
+  keywords: string[];
+  /** ISO dates for the TechArticle schema and the sitemap. Published is when
+   *  the write-up first went up on the site; modified is its last real edit. */
+  datePublished: string;
+  dateModified: string;
 };
 
 export const allProjects: Project[] = [
@@ -66,7 +76,7 @@ export const allProjects: Project[] = [
         video: true,
         poster: "/assets/drone-first-flight-poster.jpg",
       },
-      { src: "/assets/STM32.png", alt: "STM32 MCU Schematic & Signal Routing", caption: "MCU & Core Logic" },
+      { src: "/assets/STM32.png", alt: "KiCad schematic of the STM32F405RGT6 MCU sheet: decoupling caps, 8 MHz crystal, motor timer outputs, SPI and UART nets", caption: "MCU & Core Logic" },
       {
         src: "/assets/drone-motor-spin.mp4",
         alt: "Bench test: the flight controller spins a brushless motor from FlySky transmitter throttle input",
@@ -75,7 +85,7 @@ export const allProjects: Project[] = [
         video: true,
         poster: "/assets/drone-motor-spin-poster.jpg",
       },
-      { src: "/assets/PCB-Back.png", alt: "Flight Controller PCB Bottom Layer", caption: "PCB Bottom Layer" },
+      { src: "/assets/PCB-Back.png", alt: "Bottom copper layer of the flight controller PCB in KiCad", caption: "PCB Bottom Layer" },
       {
         src: "/assets/drone-airframe-bench.jpg",
         alt: "Flight controller board mounted to the quadcopter frame on the bench, motors and receiver wired in",
@@ -102,6 +112,12 @@ export const allProjects: Project[] = [
     ],
     githubHref: "https://github.com/Ethansuttor/drone_PCB",
     blogHref: "/blog/drone-flight-controller",
+    seoTitle: "Custom STM32F405 Drone Flight Controller PCB | Ethan Suttor",
+    seoDescription:
+      "STM32F405 drone flight controller PCB designed in KiCad: TPS5450 buck power tree, BMI270 IMU, custom Betaflight target ETHANF405, and a 55 mm 4-layer v2 board.",
+    keywords: ["Flight Controller", "PCB Design", "Embedded Systems", "STM32F405RGT6", "Betaflight custom target", "ETHANF405", "Power Electronics", "Buck Converter", "DShot", "DMA", "4-layer PCB", "Quadcopter"],
+    datePublished: "2026-07-23",
+    dateModified: "2026-11-10",
   },
   {
     slug: "dual-factor-hardware-security",
@@ -125,11 +141,17 @@ export const allProjects: Project[] = [
       { label: "Actuation", detail: "Timer1 Fast PWM, 2.0ms pulse to Datan B1122 servo, 5-second unlock window" },
     ],
     images: [
-      { src: "/assets/doorlock_hardware.jpeg", alt: "ATmega328PB Door Lock Hardware Prototype", caption: "Hardware Prototype", aspect: "portrait" },
-      { src: "/assets/doorlock_schematic.png", alt: "ATmega328PB Wiring Schematic", caption: "Wiring Schematic" },
-      { src: "/assets/doorlock_flowchart.png", alt: "Program Flow Chart", caption: "Program Flow", aspect: "portrait" },
+      { src: "/assets/doorlock_hardware.jpeg", alt: "Door lock prototype: ATmega328PB Xplained Mini wired to a 4x4 membrane keypad, a 16x2 LCD, a breadboard and a hobby servo", caption: "Hardware Prototype", aspect: "portrait" },
+      { src: "/assets/doorlock_schematic.png", alt: "Wiring schematic of the door lock: 4x4 keypad on Port D and Port B of the ATmega328, and the servo signal, power and ground", caption: "Wiring Schematic" },
+      { src: "/assets/doorlock_flowchart.png", alt: "Flowchart of the door lock firmware: keypad code check, UART password check, then servo unlock", caption: "Program Flow", aspect: "portrait" },
     ],
     githubHref: "https://github.com/Ethansuttor/ECE-412-Microcontrollers",
+    seoTitle: "ATmega328PB Two-Factor Door Lock in Bare-Metal C | Ethan Suttor",
+    seoDescription:
+      "Embedded systems project: a two-factor door lock on an ATmega328PB in bare-metal C, with keypad debouncing, a UART password prompt and Timer1 PWM servo control.",
+    keywords: ["Embedded Systems", "Microcontrollers", "AVR", "Interrupts", "ISR", "Keypad Debounce", "Servo Control", "Hardware Security"],
+    datePublished: "2026-05-17",
+    dateModified: "2026-05-17",
   },
   {
     slug: "fpga-hierarchical-alu",
@@ -155,11 +177,17 @@ export const allProjects: Project[] = [
       { label: "Footprint", detail: "117 / 20,800 Artix-7 logic slices utilized post-synthesis" },
     ],
     images: [
-      { src: "/assets/basys3jpg.jpg", alt: "Basys3 FPGA Production Board", caption: "Basys3 board", aspect: "portrait" },
-      { src: "/assets/counter_schematic.png", alt: "Synthesized Schematic", caption: "Synthesized Schematic" },
-      { src: "/assets/counter_device_layout.png", alt: "FPGA Device Utilization Layout", caption: "Artix-7 device layout", aspect: "portrait" },
+      { src: "/assets/basys3jpg.jpg", alt: "Digilent Basys3 Artix-7 FPGA board running the counter design, its 7-segment display lit", caption: "Basys3 board", aspect: "portrait" },
+      { src: "/assets/counter_schematic.png", alt: "Vivado synthesized schematic of the counter: debouncer, counter, BCD converter and 7-segment driver blocks", caption: "Synthesized Schematic" },
+      { src: "/assets/counter_device_layout.png", alt: "Vivado device view of the Artix-7 showing the 117 logic slices the counter design uses", caption: "Artix-7 device layout", aspect: "portrait" },
     ],
     githubHref: "https://github.com/Ethansuttor/ECE-510-511-FPGA",
+    seoTitle: "FPGA VHDL Counter & 7-Segment Driver on Artix-7 | Ethan Suttor",
+    seoDescription:
+      "FPGA digital design in VHDL on a Basys3 Artix-7: a hierarchical 0 to 1000 up/down counter with debouncer, BCD converter and 7-segment driver, each testbenched.",
+    keywords: ["FPGA", "VHDL", "Digital Design", "Artix-7", "Basys3", "Vivado", "Testbench", "BCD", "Seven-Segment Display"],
+    datePublished: "2026-05-17",
+    dateModified: "2026-05-17",
   },
   {
     slug: "cmos-vlsi-physical-layout",
@@ -179,9 +207,15 @@ export const allProjects: Project[] = [
     architecture:
       "The CMOS inverter cell was laid out manually at 21.3 × 12.5 μm, confirmed with DRC, then re-generated via Schematic Driven Layout (SDL) from a T-Spice netlist export to cross-validate both flows. DC sweep produced a VTC with a switching threshold near 1.7 V, below the ideal 2.5V midpoint due to the NMOS electron mobility advantage over the matched-width PMOS. Transient simulation at 50 MHz (20ns period, 1ns rise/fall) confirmed clean inversion. Subsequent labs added NAND/NOR, transmission gate, and D flip-flop cells, all reused as subcomponents in the final design: a 2-bit parallel adder (2 FA, 8 DFF, 3 TG, 1 inverter) placed within a pad frame, with a WRITE-controlled transmission gate output buffer and synchronous CK/_CK control interface.",
     images: [
-      { src: "/assets/tanner_ledit_inverter.png", alt: "CMOS Inverter Physical Layout in Tanner L-Edit", caption: "Inverter Physical Layout" },
+      { src: "/assets/tanner_ledit_inverter.png", alt: "CMOS inverter physical layout in Tanner L-Edit on a 250 nm process, with NMOS and PMOS diffusion, poly gate and metal", caption: "Inverter Physical Layout" },
     ],
     githubHref: "https://github.com/Ethansuttor/ECE-515-VLSI",
+    seoTitle: "CMOS VLSI Physical Layout & Delay Analysis, 250 nm | Ethan Suttor",
+    seoDescription:
+      "CMOS VLSI project in Tanner EDA on a 250 nm process: inverter, NAND/NOR, DFF and a 2-bit parallel adder in a pad frame, verified with DRC, LVS and T-Spice.",
+    keywords: ["CMOS VLSI", "Integrated Circuits", "Physical Layout", "Tanner EDA", "L-Edit", "DRC", "LVS", "Standard Cell Library", "VTC"],
+    datePublished: "2026-05-17",
+    dateModified: "2026-05-17",
   },
   {
     slug: "autonomous-vision-guided-robotics",
@@ -203,11 +237,17 @@ export const allProjects: Project[] = [
     iteration:
       "Final competition: the robot autonomously collected color-coded cubes on a 4×6 ft arena, reading QR codes at the arena corners to determine the target cube color, and used a floor luminosity gradient to identify the home zone. 2-minute autonomous collection window. 1st place finish.",
     images: [
-      { src: "/assets/robot1.jpeg", alt: "The final competition robot, side view", caption: "Final Competition Chassis", aspect: "portrait" },
-      { src: "/assets/robot2.jpeg", alt: "The final competition robot, front view", caption: "Front Assembly", aspect: "portrait" },
+      { src: "/assets/robot1.jpeg", alt: "Side view of the autonomous competition robot built on a KIPR Wallaby controller", caption: "Final Competition Chassis", aspect: "portrait" },
+      { src: "/assets/robot2.jpeg", alt: "Front view of the autonomous robot: servo-driven arm, Logitech USB camera and 2S LiFe battery on a metal chassis", caption: "Front Assembly", aspect: "portrait" },
       { src: "/assets/robot3.jpeg", alt: "Inside the robot: control board and power distribution", caption: "Control Board & Power Distribution", aspect: "portrait" },
     ],
     githubHref: "https://github.com/Ethansuttor/ECE-565",
+    seoTitle: "Autonomous Vision-Guided Robot: C Firmware & PID | Ethan Suttor",
+    seoDescription:
+      "First-place autonomous robot: C firmware on a KIPR Wallaby with PID wall following, Braitenberg light seeking, QR code vision for cube color and sensor fusion.",
+    keywords: ["Robotics", "Embedded C", "PID Control", "Computer Vision", "OpenCV", "Sensor Fusion", "KIPR Wallaby", "Autonomous Robot"],
+    datePublished: "2026-05-17",
+    dateModified: "2026-05-17",
   },
 ];
 

@@ -63,7 +63,10 @@ function FeaturedProject({ project }: { project: Project }) {
         <dl className="grid grid-cols-2 sm:grid-cols-3 border-t border-l border-outline-variant mb-9">
           {project.techStack.map((chip) => (
             <div key={chip.label} className="border-r border-b border-outline-variant px-4 py-3">
-              <dt className="silk text-on-surface-variant/80 mb-1">{chip.category}</dt>
+              <dt className="silk text-on-surface-variant/80 mb-1">
+                {chip.category}
+                <span className="sr-only">:</span>
+              </dt>{" "}
               <dd className="text-on-surface font-medium">{chip.label}</dd>
             </div>
           ))}
@@ -162,7 +165,7 @@ export function CaseStudies() {
                   >
                     <span className="display wrap-break-word text-xl md:text-2xl text-on-surface group-hover:text-primary">
                       {project.title}
-                    </span>
+                    </span>{" "}
                     <span className="text-sm text-on-surface-variant hidden md:block">{project.tag}</span>
                     <ArrowRightIcon className="w-5 h-5 text-primary" />
                   </Link>

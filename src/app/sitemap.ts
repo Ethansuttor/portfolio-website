@@ -1,36 +1,42 @@
 import type { MetadataRoute } from "next";
 import { allProjects } from "@/lib/projects";
-import { buildLog } from "@/lib/buildLog";
 import { BUILD_LOG_HREF, SITE_URL } from "@/lib/site";
+import { BUILD_LOG_MODIFIED, PROJECTS_LAST_MODIFIED, SITE_LAST_MODIFIED } from "@/lib/seo";
 
 /**
- * `lastModified` is only set where there's a real date to give. Stamping every
- * URL with the build time told crawlers the whole site changed on every
- * deploy, and Google stops trusting lastmod from a sitemap that does that.
- * The build log's date is its newest entry.
+ * Generated at build time from the same data the pages render.
+ *
+ * Every `lastModified` is a real content date (a project's dateModified, the
+ * newest build log entry), never the build time: stamping every URL on each
+ * deploy tells crawlers the whole site changed, and Google stops trusting
+ * lastmod from a sitemap that does that.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
       url: SITE_URL,
+      lastModified: SITE_LAST_MODIFIED,
       changeFrequency: "monthly",
       priority: 1,
     },
     {
       url: `${SITE_URL}/projects`,
+      lastModified: PROJECTS_LAST_MODIFIED,
       changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${SITE_URL}${BUILD_LOG_HREF}`,
-      lastModified: buildLog[0]?.date,
-      changeFrequency: "weekly",
-      priority: 0.7,
+      priority: 0.9,
     },
     ...allProjects.map((project) => ({
       url: `${SITE_URL}/projects/${project.slug}`,
+      lastModified: project.dateModified,
       changeFrequency: "yearly" as const,
-      priority: 0.6,
+      // The flagship write-up ranks with the index; class projects below it.
+      priority: project.featured && project.blogHref ? 0.9 : project.featured ? 0.8 : 0.7,
     })),
+    {
+      url: `${SITE_URL}${BUILD_LOG_HREF}`,
+      lastModified: BUILD_LOG_MODIFIED,
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
   ];
 }

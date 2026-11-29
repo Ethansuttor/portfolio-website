@@ -12,7 +12,7 @@ export function AboutMe() {
             <div className="relative aspect-square rounded-full overflow-hidden border-2 border-outline-variant">
               <Image
                 src="/assets/hero-photo.jpg"
-                alt="Ethan Suttor"
+                alt="Portrait of Ethan Suttor, electrical engineering student at the University of Louisville"
                 fill
                 sizes="(max-width: 1024px) 160px, 30vw"
                 className="object-cover scale-[1.12] origin-[42%_35%]"

@@ -7,7 +7,7 @@ type BackProps = { backHref: string; backLabel: string };
 const backLinkClass =
   "btn-ghost group px-4 py-2 text-sm";
 
-/** Sticky top bar on the inner pages: a back link, and the résumé download on the
+/** Sticky top bar on the inner pages: a back link, and the resume download on the
  *  right. `label` names the page for screen readers. */
 export function SubpageNav({ backHref, backLabel, label }: BackProps & { label: string }) {
   return (
@@ -19,7 +19,7 @@ export function SubpageNav({ backHref, backLabel, label }: BackProps & { label: 
         <BackLink fallbackHref={backHref} fallbackLabel={backLabel} className={backLinkClass} />
       </div>
       <a href={RESUME_HREF} download className="btn-gold px-5 py-2.5 text-sm">
-        Résumé
+        Resume
         <svg className="w-3.5 h-3.5" viewBox="0 0 12 12" fill="none" aria-hidden="true">
           <path d="M6 1v8M2.5 5.5 6 9l3.5-3.5M1.5 11h9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>

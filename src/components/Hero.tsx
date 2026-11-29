@@ -138,7 +138,7 @@ function BoardPhoto() {
                 <span className="w-max max-w-[min(11rem,42cqw)] rounded-sm border border-primary/50 bg-background px-2 py-1 sm:px-2.5 sm:py-1.5">
                   <span className="silk block text-[0.6875rem] text-primary leading-tight">
                     {c.ref} · {c.part}
-                  </span>
+                  </span>{" "}
                   <span className="hidden sm:block text-[0.72rem] text-on-surface/85 leading-tight mt-0.5">
                     {c.note}
                   </span>
@@ -175,7 +175,7 @@ export function Hero() {
 
           {/* Sized off the viewport alone so the name still fits at 200% text size. */}
           <h1 className="display uppercase text-on-surface text-[min(12.4vw,7rem)] lg:text-[min(6.6vw,7rem)]">
-            <span className="block">Ethan</span>
+            <span className="block">Ethan</span>{" "}
             <span className="block">Suttor</span>
           </h1>
 
@@ -189,7 +189,7 @@ export function Hero() {
               See my projects
             </a>
             <a href={RESUME_HREF} download className="btn-ghost px-6 py-3.5 text-[0.95rem]">
-              Download résumé
+              Download resume
             </a>
             <a href={GITHUB_URL} target="_blank" rel="noreferrer" aria-label="GitHub" className="btn-ghost w-[50px] h-[50px]">
               <GitHubIcon className="w-5 h-5" />
@@ -202,7 +202,10 @@ export function Hero() {
           <dl className="mt-12 pt-6 border-t border-outline-variant grid grid-cols-1 sm:grid-cols-2 gap-5 max-w-xl">
             {facts.map((f) => (
               <div key={f.label}>
-                <dt className="text-sm text-on-surface-variant mb-1">{f.label}</dt>
+                <dt className="text-sm text-on-surface-variant mb-1">
+                  {f.label}
+                  <span className="sr-only">:</span>
+                </dt>{" "}
                 <dd className="text-on-surface text-[0.95rem]">{f.value}</dd>
               </div>
             ))}

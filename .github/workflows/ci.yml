@@ -35,3 +35,8 @@ jobs:
         run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: 1
+
+      # Titles/descriptions, canonicals, OG tags, one <h1>, alt text, JSON-LD,
+      # robots/sitemap/llms files. See scripts/check-seo.mjs.
+      - name: SEO checks
+        run: npm run check:seo

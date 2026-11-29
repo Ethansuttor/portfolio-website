@@ -3,17 +3,21 @@ import { allProjects } from "@/lib/projects";
 import { ProjectCard } from "@/components/CaseStudies";
 import { ProjectScrollHandler } from "@/components/ProjectScrollHandler";
 import { SubpageFooter, SubpageNav } from "@/components/SubpageNav";
+import { JsonLd } from "@/components/JsonLd";
+import { PROJECTS_DESCRIPTION, PROJECTS_TITLE, pageMetadata, projectsJsonLd } from "@/lib/seo";
+import { BUILD_LOG_HREF } from "@/lib/site";
+import Link from "next/link";
 
-export const metadata: Metadata = {
-  title: "Projects | Ethan Suttor",
-  description:
-    "Engineering projects by Ethan Suttor: a custom flight controller PCB, an FPGA counter, a CMOS cell library and more.",
-  alternates: { canonical: "/projects" },
-};
+export const metadata: Metadata = pageMetadata({
+  title: PROJECTS_TITLE,
+  description: PROJECTS_DESCRIPTION,
+  path: "/projects",
+});
 
 export default function ProjectsPage() {
   return (
     <main className="min-h-screen bg-background text-on-background">
+      <JsonLd data={projectsJsonLd()} />
       <ProjectScrollHandler />
 
       <SubpageNav backHref="/#projects" backLabel="Home" label="All projects" />
@@ -22,7 +26,12 @@ export default function ProjectsPage() {
         <div className="mx-auto max-w-[1400px]">
           <h1 className="display text-on-surface text-[min(11vw,4.5rem)] sm:text-[clamp(2.4rem,6vw,4.5rem)] mb-4">All projects</h1>
           <p className="text-on-surface-variant text-lg max-w-2xl">
-            Every project in one place. Each card links to its own write-up if you want to share one.
+            Every electrical engineering project in one place: PCB design, embedded systems, FPGA and CMOS VLSI. Each
+            card links to its own write-up if you want to share one. The flight controller also has a{" "}
+            <Link href={BUILD_LOG_HREF} className="text-primary underline-offset-4 hover:underline">
+              dated build log
+            </Link>
+            .
           </p>
         </div>
       </header>
