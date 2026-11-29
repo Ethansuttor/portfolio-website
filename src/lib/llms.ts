@@ -34,12 +34,12 @@ const CONTACT = [
   `- GitHub: ${GITHUB_URL}`,
   `- LinkedIn: ${LINKEDIN_URL}`,
   `- Instagram: ${INSTAGRAM_URL}`,
-  `- Résumé (PDF): ${abs(RESUME_HREF)}`,
+  `- Resume (PDF): ${abs(RESUME_HREF)}`,
   `- Website: ${abs("/")}`,
 ];
 
 const period = (e: (typeof experience)[number]) =>
-  `${e.period} to ${e.periodEnd ?? (e.active ? "present" : e.period)}`;
+  e.period ? `${e.period} to ${e.periodEnd ?? (e.active ? "present" : e.period)}` : e.active ? "current" : "";
 
 const projectUrl = (p: Project) => abs(`/projects/${p.slug}`);
 
@@ -75,7 +75,7 @@ export function llmsTxt() {
     `- [Full portfolio as one Markdown file](${abs("/llms-full.txt")}): every project, the experience, skills and the full build log text`,
     `- [All projects](${abs("/projects")}): index page with every project card`,
     `- [Home page](${abs("/")}): about, experience, skills and contact`,
-    `- [Résumé PDF](${abs(RESUME_HREF)})`,
+    `- [Resume PDF](${abs(RESUME_HREF)})`,
     "",
   ];
   return lines.join("\n");

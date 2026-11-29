@@ -7,10 +7,10 @@ function Entry({ entry, isLast }: { entry: TimelineEntry; isLast: boolean }) {
       {/* Date column (desktop) */}
       <div className="hidden md:block pt-1 text-right">
         <p className="text-sm text-on-surface tabular-nums">
-          {entry.period}
+          {entry.period ?? "Current"}
           <br />{" "}
           <span className="text-on-surface-variant">
-            {entry.periodEnd ? `to ${entry.periodEnd}` : entry.active ? "to now" : ""}
+            {entry.periodEnd ? `to ${entry.periodEnd}` : entry.active && entry.period ? "to now" : ""}
           </span>
         </p>
       </div>
@@ -33,8 +33,8 @@ function Entry({ entry, isLast }: { entry: TimelineEntry; isLast: boolean }) {
           {entry.type}
           <span className="md:hidden">
             {" · "}
-            {entry.period}
-            {entry.periodEnd ? ` to ${entry.periodEnd}` : entry.active ? " to now" : ""}
+            {entry.period ?? "current"}
+            {entry.periodEnd ? ` to ${entry.periodEnd}` : entry.active && entry.period ? " to now" : ""}
           </span>
         </p>
 

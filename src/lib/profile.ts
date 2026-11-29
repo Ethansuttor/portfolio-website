@@ -1,10 +1,11 @@
 /** Work history and skills. Shared by the home page sections, llms.txt and llms-full.txt. */
 
 export type TimelineEntry = {
-  period: string;
+  /** Start date. Omit for an ongoing role with no fixed start; it then reads "Current". */
+  period?: string;
   periodEnd?: string;
   active: boolean;
-  type: "Internship" | "Work" | "Leadership";
+  type: "Internship" | "Work" | "Leadership" | "Team";
   role: string;
   company: string;
   location?: string;
@@ -25,6 +26,18 @@ export const experience: TimelineEntry[] = [
     highlights: [
       "Started a safety and performance token program that tracks and rewards jobsite safety",
       "Built internal automation tools in Microsoft Copilot Studio",
+    ],
+  },
+  {
+    active: true,
+    type: "Team",
+    role: "Avionics team member",
+    company: "River City Rocketry",
+    location: "University of Louisville",
+    description:
+      "UofL's competition rocketry team. I work on the electrical avionics for the team's main competition rocket, which flies at an annual collegiate launch competition.",
+    highlights: [
+      "Level 1 High Power Rocketry certified: built, flew and recovered my own high power rocket, which qualifies me to fly H and I class motors",
     ],
   },
   {
