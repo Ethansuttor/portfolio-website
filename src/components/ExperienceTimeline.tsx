@@ -1,10 +1,11 @@
 import { SectionHeading } from "@/components/SectionHeading";
 
 type TimelineEntry = {
-  period: string;
+  /** Start date. Omit for an ongoing role with no fixed start; it then reads "Current". */
+  period?: string;
   periodEnd?: string;
   active: boolean;
-  type: "Internship" | "Work" | "Leadership";
+  type: "Internship" | "Work" | "Leadership" | "Team";
   role: string;
   company: string;
   location?: string;
@@ -25,6 +26,18 @@ const entries: TimelineEntry[] = [
     highlights: [
       "Started a safety and performance token program that tracks and rewards jobsite safety",
       "Built internal automation tools in Microsoft Copilot Studio",
+    ],
+  },
+  {
+    active: true,
+    type: "Team",
+    role: "Avionics team member",
+    company: "River City Rocketry",
+    location: "University of Louisville",
+    description:
+      "UofL's competition rocketry team. I work on the electrical avionics for the team's main competition rocket, which flies at an annual collegiate launch competition.",
+    highlights: [
+      "Level 1 High Power Rocketry certified: built, flew and recovered my own high power rocket, which qualifies me to fly H and I class motors",
     ],
   },
   {
@@ -84,10 +97,10 @@ function Entry({ entry, isLast }: { entry: TimelineEntry; isLast: boolean }) {
       {/* Date column (desktop) */}
       <div className="hidden md:block pt-1 text-right">
         <p className="text-sm text-on-surface tabular-nums">
-          {entry.period}
+          {entry.period ?? "Current"}
           <br />
           <span className="text-on-surface-variant">
-            {entry.periodEnd ? `to ${entry.periodEnd}` : entry.active ? "to now" : ""}
+            {entry.periodEnd ? `to ${entry.periodEnd}` : entry.active && entry.period ? "to now" : ""}
           </span>
         </p>
       </div>
@@ -110,8 +123,8 @@ function Entry({ entry, isLast }: { entry: TimelineEntry; isLast: boolean }) {
           {entry.type}
           <span className="md:hidden">
             {" · "}
-            {entry.period}
-            {entry.periodEnd ? ` to ${entry.periodEnd}` : entry.active ? " to now" : ""}
+            {entry.period ?? "current"}
+            {entry.periodEnd ? ` to ${entry.periodEnd}` : entry.active && entry.period ? " to now" : ""}
           </span>
         </p>
 
