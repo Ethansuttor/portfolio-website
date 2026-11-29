@@ -189,7 +189,7 @@ export function Hero() {
               See my projects
             </a>
             <a href={RESUME_HREF} download className="btn-ghost px-6 py-3.5 text-[0.95rem]">
-              Download résumé
+              Download resume
             </a>
             <a href={GITHUB_URL} target="_blank" rel="noreferrer" aria-label="GitHub" className="btn-ghost w-[50px] h-[50px]">
               <GitHubIcon className="w-5 h-5" />
