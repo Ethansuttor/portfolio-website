@@ -3,32 +3,30 @@ import Image from "next/image";
 import Link from "next/link";
 import { buildLog, buildStatus, type LogBlock, type LogMedia } from "@/lib/buildLog";
 import { getProjectBySlug } from "@/lib/projects";
-import { BUILD_LOG_HREF, GITHUB_URL, SITE_URL } from "@/lib/site";
+import { BUILD_LOG_HREF } from "@/lib/site";
+import { JsonLd } from "@/components/JsonLd";
+import {
+  BUILD_LOG_DESCRIPTION,
+  BUILD_LOG_MODIFIED,
+  BUILD_LOG_PUBLISHED,
+  BUILD_LOG_TITLE,
+  BUILD_LOG_TOPICS,
+  buildLogJsonLd,
+  pageMetadata,
+} from "@/lib/seo";
 import { SubpageFooter, SubpageNav } from "@/components/SubpageNav";
 import { GitHubIcon } from "@/components/icons";
 
 const PROJECT_SLUG = "custom-drone-flight-controller";
-const TITLE = "Flight Controller Build Log";
-const DESCRIPTION =
-  "A dated log of designing, fabricating and bringing up a custom STM32F405 flight controller PCB, including the sourcing failure, the wrong flash chip, the DMA collision that cost a day, first flights, and the smaller v2 board.";
-
-export const metadata: Metadata = {
-  title: `${TITLE} | Ethan Suttor`,
-  description: DESCRIPTION,
-  alternates: { canonical: BUILD_LOG_HREF },
-  openGraph: {
-    type: "article",
-    url: `${SITE_URL}${BUILD_LOG_HREF}`,
-    title: `${TITLE} | Ethan Suttor`,
-    description: DESCRIPTION,
-    siteName: "Ethan Suttor",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${TITLE} | Ethan Suttor`,
-    description: DESCRIPTION,
-  },
-};
+export const metadata: Metadata = pageMetadata({
+  title: BUILD_LOG_TITLE,
+  description: BUILD_LOG_DESCRIPTION,
+  path: BUILD_LOG_HREF,
+  type: "article",
+  publishedTime: BUILD_LOG_PUBLISHED,
+  modifiedTime: BUILD_LOG_MODIFIED,
+  keywords: ["Flight controller build log", "PCB bring-up", ...BUILD_LOG_TOPICS],
+});
 
 function Block({ block }: { block: LogBlock }) {
   switch (block.kind) {
@@ -112,28 +110,7 @@ export default function DroneBuildLogPage() {
 
   return (
     <main className="min-h-screen bg-background text-on-background">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "Blog",
-            name: TITLE,
-            description: DESCRIPTION,
-            url: `${SITE_URL}${BUILD_LOG_HREF}`,
-            author: { "@type": "Person", name: "Ethan Suttor", url: SITE_URL },
-            blogPost: buildLog.map((entry) => ({
-              "@type": "BlogPosting",
-              headline: entry.title,
-              datePublished: entry.date,
-              description: entry.standfirst,
-              url: `${SITE_URL}${BUILD_LOG_HREF}#${entry.slug}`,
-              author: { "@type": "Person", name: "Ethan Suttor", url: SITE_URL },
-            })),
-            sameAs: GITHUB_URL,
-          }),
-        }}
-      />
+      <JsonLd data={buildLogJsonLd(PROJECT_SLUG)} />
 
       <SubpageNav backHref={`/projects/${PROJECT_SLUG}`} backLabel="The project" label="Build log" />
 
@@ -158,28 +135,28 @@ export default function DroneBuildLogPage() {
           </div>
 
           {/* Status band */}
-          <div className="mt-10 max-w-3xl grid grid-cols-1 sm:grid-cols-3 rounded-md border border-outline-variant bg-surface-container-low divide-y sm:divide-y-0 sm:divide-x divide-outline-variant">
+          <dl className="mt-10 max-w-3xl grid grid-cols-1 sm:grid-cols-3 rounded-md border border-outline-variant bg-surface-container-low divide-y sm:divide-y-0 sm:divide-x divide-outline-variant">
             <div className="px-5 py-4">
-              <span className="block silk text-on-surface-variant mb-1.5">
-                Last update
-              </span>
-              <time dateTime={latest.date} className="text-sm font-semibold text-on-surface">
-                {latest.dateLabel}
-              </time>
-            </div>
+              <dt className="block silk text-on-surface-variant mb-1.5">
+                Last update<span className="sr-only">:</span>
+              </dt>{" "}
+              <dd className="text-sm font-semibold text-on-surface">
+                <time dateTime={latest.date}>{latest.dateLabel}</time>
+              </dd>
+            </div>{" "}
             <div className="px-5 py-4">
-              <span className="block silk text-on-surface-variant mb-1.5">
-                Status
-              </span>
-              <span className="text-sm font-semibold text-on-surface">{buildStatus}</span>
-            </div>
+              <dt className="block silk text-on-surface-variant mb-1.5">
+                Status<span className="sr-only">:</span>
+              </dt>{" "}
+              <dd className="text-sm font-semibold text-on-surface">{buildStatus}</dd>
+            </div>{" "}
             <div className="px-5 py-4">
-              <span className="block silk text-on-surface-variant mb-1.5">
-                Entries
-              </span>
-              <span className="text-sm font-semibold text-on-surface">{buildLog.length}</span>
+              <dt className="block silk text-on-surface-variant mb-1.5">
+                Entries<span className="sr-only">:</span>
+              </dt>{" "}
+              <dd className="text-sm font-semibold text-on-surface">{buildLog.length}</dd>
             </div>
-          </div>
+          </dl>
 
           {/* Jump list */}
           <nav aria-label="Log entries" className="mt-8">
@@ -195,7 +172,7 @@ export default function DroneBuildLogPage() {
                   >
                     <time dateTime={entry.date} className="font-mono text-[0.7rem] text-on-surface-variant tabular-nums">
                       {entry.date}
-                    </time>
+                    </time>{" "}
                     <span className="group-hover:underline underline-offset-4">{entry.title}</span>
                   </a>
                 </li>
@@ -210,26 +187,35 @@ export default function DroneBuildLogPage() {
             <article
               key={entry.slug}
               id={entry.slug}
+              aria-labelledby={`${entry.slug}-title`}
               className="scroll-mt-20 py-10 border-t border-outline-variant/20"
             >
-              <div className="flex flex-wrap items-center gap-3 mb-3">
-                <time
-                  dateTime={entry.date}
-                  className="font-mono text-[0.7rem] tracking-wide text-on-surface-variant tabular-nums"
-                >
-                  {entry.dateLabel}
-                </time>
-                <span className="silk rounded-sm border border-primary/40 px-2 py-0.5 text-primary">
-                  {entry.phase}
-                </span>
-              </div>
+              <header>
+                <div className="flex flex-wrap items-center gap-3 mb-3">
+                  <time
+                    dateTime={entry.date}
+                    className="font-mono text-[0.7rem] tracking-wide text-on-surface-variant tabular-nums"
+                  >
+                    {entry.dateLabel}
+                  </time>{" "}
+                  <span className="silk rounded-sm border border-primary/40 px-2 py-0.5 text-primary">
+                    <span className="sr-only">Phase: </span>
+                    {entry.phase}
+                  </span>
+                </div>
 
-              <h2 className="display-title font-semibold text-on-surface text-lg md:text-xl leading-tight mb-4">
-                {entry.title}
-              </h2>
-              <p className="text-on-surface-variant text-sm md:text-base leading-relaxed mb-6 max-w-3xl">
-                {entry.standfirst}
-              </p>
+                <h2
+                  id={`${entry.slug}-title`}
+                  className="display-title font-semibold text-on-surface text-lg md:text-xl leading-tight mb-4"
+                >
+                  <a href={`#${entry.slug}`} className="hover:text-primary underline-offset-4 hover:underline">
+                    {entry.title}
+                  </a>
+                </h2>
+                <p className="text-on-surface-variant text-sm md:text-base leading-relaxed mb-6 max-w-3xl">
+                  {entry.standfirst}
+                </p>
+              </header>
 
               <div
                 className={
@@ -260,6 +246,9 @@ export default function DroneBuildLogPage() {
             className="btn-ghost px-5 py-3 text-sm"
           >
             The full project write-up
+          </Link>
+          <Link href="/projects" className="btn-ghost px-5 py-3 text-sm">
+            All projects
           </Link>
           {project && (
             <a

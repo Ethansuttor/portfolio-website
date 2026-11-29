@@ -9,7 +9,7 @@ import { ChipMark, og, publicImage } from "@/lib/og";
  * any element with more than one child needs an explicit `display: flex`.
  */
 
-export const alt = "Ethan Suttor, electrical engineering portfolio";
+export const alt = "Ethan Suttor, electrical engineering portfolio, beside his custom STM32F405 drone flight controller PCB";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

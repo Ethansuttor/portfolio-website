@@ -1,47 +1,5 @@
 import { SectionHeading } from "@/components/SectionHeading";
-
-const skillCategories = [
-  {
-    title: "Hardware design and analysis",
-    skills: [
-      "PCB design (KiCad, Altium)",
-      "Power tree design",
-      "System architecture",
-      "Tanner EDA (L-Edit, S-Edit, T-Spice)",
-      "DRC and LVS checks",
-      "SolidWorks",
-      "Oscilloscopes",
-      "Logic analyzers",
-    ]
-  },
-  {
-    title: "Firmware and logic",
-    skills: [
-      "C",
-      "C++",
-      "VHDL",
-      "STM32 (Cortex-M4)",
-      "AVR (ATmega328PB)",
-      "ESP32 / Arduino",
-      "SPI / UART / PWM",
-      "DMA and timers",
-      "Interrupt handlers (ISRs)",
-      "Betaflight",
-    ]
-  },
-  {
-    title: "Systems and tools",
-    skills: [
-      "Xilinx Vivado 2024.2",
-      "Linux (POSIX, IPC)",
-      "Python",
-      "MATLAB",
-      "OpenCV",
-      "Git",
-      "Soldering and SMD reflow",
-    ]
-  }
-];
+import { skillCategories } from "@/lib/profile";
 
 export function TechnicalMatrix() {
   return (

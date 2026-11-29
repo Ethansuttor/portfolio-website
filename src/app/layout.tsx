@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Archivo, Hanken_Grotesk, Martian_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import { SITE_URL } from "@/lib/site";
+import { PERSON_NAME, SITE_NAME, SITE_URL } from "@/lib/site";
+import { HOME_DESCRIPTION, HOME_TITLE, pageMetadata } from "@/lib/seo";
 import { NavHistory } from "@/components/NavHistory";
 import "./globals.css";
 
@@ -26,29 +27,24 @@ const mono = Martian_Mono({
   display: "swap",
 });
 
+/**
+ * Site-wide defaults. Every page sets its own title, description, canonical
+ * and Open Graph block through pageMetadata() in lib/seo.ts; these only apply
+ * to routes that don't (the 404 page).
+ */
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "Ethan Suttor | Electrical Engineering Portfolio",
-  description: "Ethan Suttor is an electrical engineering student at the University of Louisville. He designs PCBs, writes embedded firmware and works in VHDL.",
-  alternates: { canonical: "/" },
-  keywords: ["Ethan Suttor", "Electrical Engineering", "FPGA", "Embedded Systems", "University of Louisville", "Hardware Software Co-Design"],
-  authors: [{ name: "Ethan Suttor", url: "https://ethansuttor.com" }],
-  creator: "Ethan Suttor",
-  // og:image / twitter:image come from the opengraph-image.tsx file convention,
-  // per route — setting `images` here would override the per-project cards.
-  openGraph: {
-    type: "website",
-    url: SITE_URL,
-    title: "Ethan Suttor | Electrical Engineering Portfolio",
-    description: "Electrical Engineering student at U of L. FPGA, embedded systems, hardware/software co-design.",
-    siteName: "Ethan Suttor",
+  ...pageMetadata({ title: HOME_TITLE, description: HOME_DESCRIPTION, path: "/" }),
+  applicationName: SITE_NAME,
+  authors: [{ name: PERSON_NAME, url: SITE_URL }],
+  creator: PERSON_NAME,
+  publisher: PERSON_NAME,
+  category: "Electrical Engineering",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Ethan Suttor | Electrical Engineering Portfolio",
-    description: "Electrical Engineering student at U of L. FPGA, embedded systems, hardware/software co-design.",
-  },
-  robots: { index: true, follow: true },
 };
 
 export default function RootLayout({

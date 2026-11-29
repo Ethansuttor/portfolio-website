@@ -33,10 +33,11 @@ function DetailCard({
 }) {
   return (
     <div className={expanded ? detailCardClass : compactDetailCardClass}>
-      <span className="silk text-primary">
+      <dt className="silk text-primary">
         {label}
-      </span>
-      <span
+        <span className="sr-only">:</span>
+      </dt>{" "}
+      <dd
         className={
           expanded
             ? "text-on-surface/95 text-sm md:text-base leading-relaxed font-normal"
@@ -44,7 +45,7 @@ function DetailCard({
         }
       >
         {detail}
-      </span>
+      </dd>{" "}
     </div>
   );
 }
@@ -114,11 +115,11 @@ export function ProjectArticle({ project, headingLevel = "h2", href }: ProjectAr
             {leftDetails.length > 0 && (
               <section className="mt-2">
                 <SectionLabel as={Sub}>System implementation</SectionLabel>
-                <div className="flex flex-col gap-3.5">
+                <dl className="flex flex-col gap-3.5">
                   {leftDetails.map((item) => (
                     <DetailCard key={item.label} label={item.label} detail={item.detail} expanded />
                   ))}
-                </div>
+                </dl>
               </section>
             )}
           </div>
@@ -145,7 +146,7 @@ export function ProjectArticle({ project, headingLevel = "h2", href }: ProjectAr
           {rightDetails.length > 0 && (
             <section>
               <SectionLabel as={Sub}>{hasViewer ? "Hardware and telemetry" : "Implementation"}</SectionLabel>
-              <div className={hasViewer ? "flex flex-col gap-3.5" : "grid grid-cols-1 md:grid-cols-2 gap-3"}>
+              <dl className={hasViewer ? "flex flex-col gap-3.5" : "grid grid-cols-1 md:grid-cols-2 gap-3"}>
                 {rightDetails.map((item) => (
                   <DetailCard
                     key={item.label}
@@ -154,7 +155,7 @@ export function ProjectArticle({ project, headingLevel = "h2", href }: ProjectAr
                     expanded={hasViewer}
                   />
                 ))}
-              </div>
+              </dl>
             </section>
           )}
 

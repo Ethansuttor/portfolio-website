@@ -26,16 +26,20 @@ export function TechChips({
 }) {
   const style = variants[variant];
   return (
-    <div className={`flex flex-wrap gap-2 ${className}`}>
+    // A <dl> so text extraction reads "MCU: STM32F405", not "MCUSTM32F405".
+    <dl className={`flex flex-wrap gap-2 ${className}`}>
       {chips.map((chip) => (
-        <span
+        <div
           key={chip.label}
           className={`inline-flex items-center border font-sans tracking-wide ${style.chip}`}
         >
-          <span className={`text-primary font-black uppercase ${style.category}`}>{chip.category}</span>
-          <span className={style.label}>{chip.label}</span>
-        </span>
+          <dt className={`text-primary font-black uppercase ${style.category}`}>
+            {chip.category}
+            <span className="sr-only">:</span>
+          </dt>{" "}
+          <dd className={style.label}>{chip.label}</dd>{" "}
+        </div>
       ))}
-    </div>
+    </dl>
   );
 }

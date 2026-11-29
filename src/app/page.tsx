@@ -7,7 +7,28 @@ import { BuildLogPreview } from "@/components/BuildLogPreview";
 import { AboutMe } from "@/components/AboutMe";
 import { Contact } from "@/components/Contact";
 import Link from "next/link";
-import { BUILD_LOG_HREF, EMAIL, GITHUB_URL, LINKEDIN_URL, SITE_URL } from "@/lib/site";
+import type { Metadata } from "next";
+import { BUILD_LOG_HREF, GITHUB_URL, LINKEDIN_URL } from "@/lib/site";
+import { HOME_DESCRIPTION, HOME_TITLE, homeJsonLd, pageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/JsonLd";
+
+export const metadata: Metadata = {
+  ...pageMetadata({ title: HOME_TITLE, description: HOME_DESCRIPTION, path: "/", type: "profile" }),
+  keywords: [
+    "Ethan Suttor",
+    "Electrical Engineering Portfolio",
+    "PCB Design Portfolio",
+    "Embedded Systems Portfolio",
+    "STM32F405",
+    "KiCad",
+    "Betaflight",
+    "FPGA",
+    "VHDL",
+    "CMOS VLSI",
+    "ATmega328PB",
+    "University of Louisville",
+  ],
+};
 
 const footerLinks = [
   { label: "GitHub", href: GITHUB_URL },
@@ -19,25 +40,7 @@ const footerLinkClass = "inline-block py-3 text-sm text-on-surface-variant hover
 export default function Home() {
   return (
     <main id="top" className="min-h-screen bg-background text-on-background">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "Person",
-            name: "Ethan Suttor",
-            url: SITE_URL,
-            email: EMAIL,
-            jobTitle: "Electrical Engineering Student",
-            affiliation: {
-              "@type": "EducationalOrganization",
-              name: "University of Louisville",
-            },
-            sameAs: [LINKEDIN_URL, GITHUB_URL],
-            description: "Electrical Engineering student specializing in FPGA architecture, embedded systems, and hardware/software co-design.",
-          }),
-        }}
-      />
+      <JsonLd data={homeJsonLd()} />
       <Header />
 
       <Hero />
@@ -57,9 +60,15 @@ export default function Home() {
                 {link.label}
               </a>
             ))}
+            <Link className={footerLinkClass} href="/projects">
+              All projects
+            </Link>
             <Link className={footerLinkClass} href={BUILD_LOG_HREF}>
               Build log
             </Link>
+            <a className={footerLinkClass} href="/llms.txt">
+              llms.txt
+            </a>
             <a className={footerLinkClass} href="#top">
               ↑ Top
             </a>
