@@ -22,10 +22,10 @@ export const experience: TimelineEntry[] = [
     company: "Gaylor Electric",
     location: "Sellersburg, IN",
     description:
-      "I started as an engineering co-op on active electrical construction jobs and stayed on part-time as a project engineer. The work is proposal budgets, material procurement and jobsite safety tracking.",
+      "I started as an engineering co-op on active electrical construction jobs and stayed on part-time as a project engineer. Most of the work is proposal budgets, material procurement and jobsite safety tracking.",
     highlights: [
-      "Started a safety and performance token program that tracks and rewards jobsite safety",
-      "Built internal automation tools in Microsoft Copilot Studio",
+      "Built a safety and performance token program that tracks and rewards jobsite safety across 2 active projects",
+      "Built AI automation tools in Microsoft Copilot Studio that cut the time spent filling out external supplier documents by 60%",
     ],
   },
   {
@@ -45,11 +45,11 @@ export const experience: TimelineEntry[] = [
     periodEnd: "May 2026",
     active: false,
     type: "Work",
-    role: "Student worker, electrical bench tech",
+    role: "Student worker, electronics workstation",
     company: "Speed Center for Innovation",
     location: "University of Louisville",
     description:
-      "I helped students debug their embedded projects and bring up their PCBs, kept the test equipment running, and helped people pick parts.",
+      "I ran the electronics bench and worked with students to debug their PCB and embedded projects: soldering, circuit troubleshooting and using the test equipment. I also helped project teams pick parts and track down faults in their designs.",
   },
   {
     period: "Feb 2025",
@@ -70,7 +70,7 @@ export const experience: TimelineEntry[] = [
     company: "Engineering Living-Learning Community",
     location: "University of Louisville",
     description:
-      "Mentor to 40 first-year engineering students in the residential program. I also planned two community events, each with about 20 people.",
+      "Mentor to 40 first-year engineering students in the residential program. I also run two engagement events each semester.",
   },
   {
     period: "Aug 2022",
@@ -114,7 +114,8 @@ export const skillCategories = [
       "STM32 (Cortex-M4)",
       "AVR (ATmega328PB)",
       "ESP32 / Arduino",
-      "SPI / UART / PWM",
+      "SPI / I2C / UART / PWM",
+      "USB CDC",
       "DMA and timers",
       "Interrupt handlers (ISRs)",
       "Betaflight",

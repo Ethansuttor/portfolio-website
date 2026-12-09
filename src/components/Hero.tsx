@@ -150,7 +150,7 @@ function BoardPhoto() {
       </div>
 
       <figcaption className="mt-4 text-sm text-on-surface-variant">
-        My first flight controller after hotplate reflow. It flies now, and v2, about half the size, is on order.{" "}
+        My first flight controller after hotplate reflow. It flies now, and v2, about half the size, is built and running on the bench.{" "}
         <Link href={BUILD_LOG_HREF} className="text-primary underline-offset-4 hover:underline">
           Read the build log
         </Link>

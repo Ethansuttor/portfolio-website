@@ -40,9 +40,232 @@ export type BuildLogEntry = {
 
 /** Where the build stands, shown in the log's header band. Kept beside the
  *  entries so it gets updated in the same edit as each new one. */
-export const buildStatus = "v1 flying, v2 (IRIS) ordered";
+export const buildStatus = "v1 flying, v2 (IRIS) built and running on the bench";
 
 export const buildLog: BuildLogEntry[] = [
+  {
+    slug: "compass-wont-talk",
+    date: "2026-12-01",
+    dateLabel: "December 1, 2026",
+    phase: "v2 Sensors",
+    title: "The compass still won't talk",
+    standfirst: "It answers on I2C, but everything it says is wrong. Firmware is ruled out. The chip isn't proven dead either.",
+    blocks: [
+      {
+        kind: "text",
+        text: "The compass I pulled out of the Hubsan is the one thing on v2 I haven't gotten working. It answers at I2C address 0x0C, so it's an AKM-style part and not the HMC5883 or QMC5883 I'd guessed in November, but nothing it sends back makes sense. Register 0 reads 83, every other register reads 93, every byte after the first is FF, and it NACKs the data byte of every write.",
+      },
+      {
+        kind: "text",
+        text: "SDA was also sitting around 2 V after boot instead of 3.3 V, so the first question was whether my firmware could be doing that. As far as I can tell it can't: PB9 is open drain with no internal pull, nothing else touches PB8 or PB9, and the firmware never even sends the compass a command, because the driver gives up as soon as the ID register is wrong.",
+      },
+      {
+        kind: "text",
+        text: "To be sure, I flashed a diagnostic build that can talk to the bus a bunch of different ways: bit-banged at 2 and 10 kHz, and on the hardware peripheral at 10, 100 and 400 kHz. Same answers at every speed. No clock stretching, nothing fighting SDA, and the barometer on the same two wires read correctly the whole time. I also unplugged everything for 10 seconds for a full power cycle. The numbers changed a little (register 0 went to 01) but there was still no valid ID.",
+      },
+      {
+        kind: "text",
+        text: "So firmware, timing and the STM32 pin setup are out. That doesn't mean the chip is dead. I wired this cable wrong once back in November, so damage from that is my top suspect, but it could also be a bad joint under the chip (it's an 8-ball WLCSP, which I can't rework at home) or something electrical on the module. After the v1 flash chip I'm not calling anything dead off readings like these.",
+      },
+      {
+        kind: "text",
+        text: "Next is measuring SDA with the bus quiet, to see if that 2 V was just my meter averaging the traffic. If that doesn't turn anything up I'll buy a known compass module. The firmware already has drivers for the common ones.",
+      },
+    ],
+  },
+  {
+    slug: "camera-video-and-betaflight-patch",
+    date: "2026-11-25",
+    dateLabel: "November 25, 2026",
+    phase: "v2 Camera",
+    title: "Camera video over a serial port, and a Betaflight patch",
+    standfirst: "About 3 fps of camera video in the dashboard, and Betaflight can (on paper) run the camera now.",
+    blocks: [
+      {
+        kind: "text",
+        text: "Two camera things, and I'll be upfront that neither is tested as far as I'd like.",
+      },
+      {
+        kind: "text",
+        text: "First, the camera's picture now shows up live in my telemetry dashboard. The camera side of that is a full replacement for Hubsan's camera app, which I wrote in a session with Gemini. It records, takes photos, draws its own overlay, and can send JPEG frames out the same 115200 baud UART the flight controller uses to talk to it. The flight controller just passes those bytes up USB to the browser.",
+      },
+      {
+        kind: "text",
+        text: "It's about 3 fps at 320 × 192. 115200 baud is around 11.5 KB/s and the video gets about 80% of that, so this is for aiming the camera on the bench, not for flying. Real FPV is still the analog VTX.",
+      },
+      {
+        kind: "text",
+        text: "The catch is that it replaces everything Hubsan's app did. I'd verified recording, photos and the VTX picture with Hubsan's app, and under my replacement all of that is new code, so I need to recheck it before I trust it.",
+      },
+      {
+        kind: "text",
+        text: "Second, the patch that teaches Betaflight 4.5.5 to talk to this camera (Claude wrote most of it) now does everything my telemetry firmware does: record and stop on the CAMERA CONTROL 1 mode, photos on CAMERA CONTROL 2, and a 5 Hz frame with altitude, climb rate, GPS and time that the camera can put on the video. It builds with no warnings and passes PC tests against a model of the stock camera's parser and against my replacement app's code. It hasn't run on the board yet, so I'm not counting it as working.",
+      },
+    ],
+  },
+  {
+    slug: "camera-switch-and-osd",
+    date: "2026-11-24",
+    dateLabel: "November 24, 2026",
+    phase: "v2 Camera",
+    title: "Recording from a switch, and a one-colour OSD",
+    standfirst: "Recording broke, I blamed the wrong thing for a few hours, and then I got the camera drawing on the live video.",
+    blocks: [
+      {
+        kind: "text",
+        text: "Late on the 23rd recording stopped working. Earlier that night I'd installed a small launcher on the camera through Hubsan's own update path, and the first version of it overwrote the camera's original 2016 app with the newer V1.1.1 app from Hubsan's update package. I didn't back up the original, and Hubsan doesn't publish old firmware, so it's gone. Since the app was the thing that had changed, I was pretty sure it was the problem.",
+      },
+      {
+        kind: "text",
+        text: "It wasn't, or at least not the first problem. I had a script on the SD card log the camera's UART counters while I sent commands, and the receive count stayed at 0. Nothing was reaching the camera at all. There was a loose wire on the camera's RX line, which I probably knocked when I rewired the power pins. Fixed that and the camera saw my frames.",
+      },
+      {
+        kind: "text",
+        text: "Even then it only recorded if I kept sending the frame over and over (every 200 ms) instead of once. From the disassembly, the newer app seems to need a follow-up frame after the button bit changes before it acts on it, and the old app didn't. So v1.8 of my firmware streams the frame continuously. It also reads the receiver over i-BUS now, so a switch on CH5 can start and stop recording. From the dashboard, recording starts about 4 s after the command and stops in about 1 s. The switch itself is untested because the receiver hasn't been plugged into v2 yet.",
+      },
+      {
+        kind: "text",
+        text: "Photos work the same way on bit 1 of that byte. They come out as 1920 × 1080 JPEGs, about 1.2 MB each, and taking one while recording doesn't cut the video.",
+      },
+      {
+        kind: "text",
+        text: "Then the OSD. I wrote a small program that draws on the camera's framebuffer, and what it draws shows up on the live video. Every colour came out the same lime green, though. My first theory was that the driver refuses colour map writes, and I wrote that down as the answer. Then I found the one place the app sets its colours and looked at the driver source: it only accepts a write of all 256 entries at once, and I'd been writing 16. With all 256 the write goes through. I haven't seen the new colours on the VTX yet, so for now it's a one-colour OSD.",
+      },
+      {
+        kind: "text",
+        text: "Also worth knowing: most of what's on the Hubsan remote's screen (the GPS line, battery, the stick scales) is drawn by the remote, not the camera. I'd given the camera credit for a timer that may actually be the remote's.",
+      },
+      {
+        kind: "text",
+        text: "Last thing that night: the flight controller now sends the camera a small telemetry frame at 5 Hz (altitude, GPS and time), and a shim on the camera copies whatever the app reads off the UART so another program can use it. Over about 2 minutes it logged 533 frames with no gaps and no bad checksums. Nothing draws them on the video yet.",
+      },
+    ],
+  },
+  {
+    slug: "usb-was-the-connector",
+    date: "2026-11-23",
+    dateLabel: "November 23, 2026",
+    phase: "v2 Bring-up",
+    title: "The USB dropouts were the connector",
+    standfirst: "Found and fixed a real bug in the USB code. It wasn't the one causing this.",
+    blocks: [
+      {
+        kind: "text",
+        text: "My telemetry firmware on v2 kept losing USB. Data would just stop, and Windows would say \"A device attached to the system is not functioning\" when I tried to reopen the port. The status LED kept blinking normally, so the main loop was still alive. The board's USB-C connector already felt loose, but this also happened with nobody touching the cable, so I went looking in the firmware first.",
+      },
+      {
+        kind: "text",
+        text: "There was a real bug in there: the code disabled the USB IN endpoint without the handshake the reference manual asks for, which can leave the endpoint stuck so nothing is sent again. Fixed that in v1.4. It still dropped out. A build with all the GPS code removed dropped out too.",
+      },
+      {
+        kind: "text",
+        text: "So I captured a USB trace in Windows during a failure. Every transfer to the board failed with a transaction error, and there wasn't a single STALL:",
+      },
+      {
+        kind: "code",
+        caption: "Windows USB trace of a failed port open (summarized)",
+        code: "URB status 0xC0000011  USBD_STATUS_XACT_ERROR\nIRP status 0xC0000001\nSTALL events: 0",
+      },
+      {
+        kind: "text",
+        text: "If the firmware were refusing a request you'd see a STALL. A transaction error means nothing valid came back on the wire at all, which pointed at the hardware between the PC and the chip, most likely the connector's solder joints or the cable.",
+      },
+      {
+        kind: "text",
+        text: "I reworked the USB-C connector (J2). After that it streamed 3,002 lines in 15 seconds with no gaps, sat untouched for about 4 minutes and reopened fine, and a firmware update that had failed partway through earlier now went through. That's one good session, so I'm still watching it, but I'm pretty sure that was it. The endpoint fix was still a real bug, just not this one.",
+      },
+      {
+        kind: "text",
+        text: "GPS is now on J4 in one cable with the compass. I wired that cable with the GPS TX and RX swapped, so rather than redo the crimps again I made the firmware listen on whichever pin the data shows up on. It's been receiving fine since.",
+      },
+    ],
+  },
+  {
+    slug: "hubsan-camera-protocol",
+    date: "2026-11-23",
+    dateLabel: "November 23, 2026",
+    phase: "v2 Camera",
+    title: "Getting the Hubsan camera to record",
+    standfirst: "A blind command sweep found nothing, so I read Hubsan's firmware instead. Also: live video through the old Hubsan VTX.",
+    blocks: [
+      {
+        kind: "text",
+        text: "In October the video plan was an off-the-shelf all-in-one camera/VTX. In November I decided to try the parts I'd pulled out of the old Hubsan H501A first, with the all-in-one as the fallback. That meant getting the Hubsan camera to record when the flight controller tells it to.",
+      },
+      {
+        kind: "text",
+        text: "I plugged the camera into v2's J1. J1's 5 V only comes from the buck, which needs a battery, so for now the camera's 5 V wires are spliced over to J5 so it runs off USB. It sends this every 100 ms:",
+      },
+      {
+        kind: "code",
+        caption: "Camera to flight controller, 115200 8N1",
+        code: "FF 0C 10 80 80 80 80 00 00 80 00 00 00 00 90 55",
+      },
+      {
+        kind: "text",
+        text: "From that and one other frame type I guessed the format: FF, a length byte, the payload, an XOR of the payload, then 55. Then I tried sending the camera every possible 1-byte payload, and every 2-byte payload ending in 01. Nothing happened. (Once the camera went silent right after A7, but that never happened again.)",
+      },
+      {
+        kind: "text",
+        text: "So I downloaded Hubsan's old H501S firmware update from the Wayback Machine and took the camera app apart. It turns out the app only handles two message types from the flight controller, 0x80 and 0x91, and ignores everything else, which is why the sweep did nothing. In a 0x80 frame, payload byte 26 is the button byte: bit 0 is record and bit 1 is photo, and every change of a bit toggles that function.",
+      },
+      {
+        kind: "text",
+        text: "First recording attempt left a 234 MB file that never got finalized. Starting took about 12 seconds, my stop command arrived while it was still starting and got read as another start, and then I cut power while it was recording. On the second try I waited for the camera's status byte to confirm each step, and that video plays.",
+      },
+      {
+        kind: "text",
+        text: "Same day I got live video working. The camera's composite output goes into the salvaged Hubsan VTX module (an EA4001821), and the Hubsan remote's screen is the receiver. The first time I powered it I stepped through every channel on the remote and saw nothing, and then realized the video lead to the VTX had been unplugged the whole time. With it plugged in, the picture showed up at 5765 MHz, which is just where the VTX comes up when nothing programs it.",
+      },
+      {
+        kind: "text",
+        text: "The VTX got hot within about 2 minutes with no airflow. I also don't have a current number for it, because I'm fairly sure I had my meter across 5 V and ground on the 10 A range and blew its fuse.",
+      },
+    ],
+  },
+  {
+    slug: "v2-alive",
+    date: "2026-11-21",
+    dateLabel: "November 21, 2026",
+    phase: "v2 Bring-up",
+    title: "v2 works, after reflowing the whole board",
+    standfirst: "Everything came up on first power except the gyro. One trip back onto the hot plate fixed it.",
+    blocks: [
+      {
+        kind: "text",
+        text: "Built v2 on the 20th and plugged it into USB. I skipped the unpowered short check and just went for it, which is basically the same move that had v1 flipping over, so apparently I haven't fully learned that one. It worked out: it enumerated, I flashed the IRISF405 Betaflight target with a full chip erase, and the status LED blinked.",
+      },
+      {
+        kind: "code",
+        caption: "First status on v2",
+        code: "Devices detected: SPI:0, I2C:1\nBARO=DPS310\nFLASH: JEDEC ID=0x00ef4018 16M\nArming disable flags: NOGYRO BOOTGRACE CLI MSP",
+      },
+      {
+        kind: "text",
+        text: "So the MCU, clock, USB, 3.3 V, the 16 MB flash and the barometer were all fine on the first try. No gyro though. The gyro's supply pin read 3.3 V and its pin 1 dot matched the silkscreen, so it wasn't power or orientation.",
+      },
+      {
+        kind: "text",
+        text: "To split firmware from hardware I flashed v1's Betaflight build, which uses the same gyro pins and the same driver. I wrote down the prediction first: if v1's build finds the gyro, my v2 target is wrong, and if it doesn't, it's hardware. It didn't find it. That left a bad solder joint under the BMI270 (it's an LGA, so you can't see the joints), one at the MCU, or a bad chip.",
+      },
+      {
+        kind: "text",
+        text: "I put the whole board back on the hot plate and reflowed it. After that the gyro showed up (GYRO=BMI270, gyro rate 3154 Hz). I don't know which joint it was, but it's working on the first board revision, so no respin.",
+      },
+      {
+        kind: "text",
+        text: "The gyro sits at 45 degrees on this board, so the yaw alignment depends on which way I mount it on the frame, and I haven't decided that yet. Also still untested: the buck on a battery, battery voltage, the receiver, the motors and current sense. It hasn't flown.",
+      },
+      {
+        kind: "text",
+        text: "While I wait on that, I wanted to see the barometer and gyro without Betaflight in the way. Claude wrote most of a small bare-metal firmware for that, with its own USB serial code, plus a dashboard that runs in the browser over Web Serial. It enumerated on the first try. Sitting flat on the desk it reads 1.003 g on Z, 1000.25 hPa, and the barometer altitude wanders about 3 cm (standard deviation).",
+      },
+      {
+        kind: "text",
+        text: "I also hooked the Hubsan GPS to J5. The first cable had TX and RX swapped, and I couldn't get the pins out of the housing, so I cut and spliced the two wires. It got a fix later that evening.",
+      },
+    ],
+  },
   {
     slug: "iris-v2-ordered",
     date: "2026-11-02",
@@ -77,7 +300,7 @@ export const buildLog: BuildLogEntry[] = [
           "plugs for GPS/compass, optical flow and a spare I2C device",
           "a header for the camera out of an old Hubsan H501A, plus power pads for a camera/VTX",
           "battery voltage sent back to my transmitter",
-          "a 5 V supply that can actually do 3 A",
+          "a 5 V supply sized for 3 A (v1's inductor topped out around 1.5 A)",
           "one 3.3 V regulator instead of two, and three test jumpers instead of nine",
         ],
       },
@@ -143,15 +366,20 @@ export const buildLog: BuildLogEntry[] = [
       },
       {
         kind: "text",
-        text: "Moving motors meant checking DMA again, since I'm not losing another day to that. There's one overlap: motor 4 and the flash chip's receive side want the same stream. Betaflight gives it to the motor and flash reads just run without DMA. Small CPU cost, motors are fine, I'll take it.",
+        text: "Moving motors meant checking DMA again, since I'm not losing another day to that. There's one overlap: motor 4 and the flash chip's receive side want the same stream. Betaflight gives it to the motor and flash reads just run without DMA. Small CPU cost, motors are fine, I'll take it. (Back in June I moved motor 4 off PB7 on v1 to dodge exactly this clash. On v2 it's back on PB7 and this time I'm just living with it.)",
       },
       {
         kind: "text",
-        text: "I added a whole OSD chip for video and then ripped it back out the same day. Simpler to use an all-in-one camera/VTX and let the Hubsan camera record to its own SD card.",
+        text: "In early October I'd put a whole OSD chip (an AT7456E) into the plan so Betaflight could draw voltage and a timer on the video. Today I took it back out. I think it's simpler to use an all-in-one camera/VTX for live video and let the Hubsan camera record to its own SD card.",
       },
       {
         kind: "text",
         text: "Position hold needs optical flow, which Betaflight doesn't do, so that's INAV at some point. For now v2 just has the plugs for it.",
+      },
+      {
+        kind: "callout",
+        label: "Update, Nov 9",
+        text: "Turns out Betaflight 2026.6 does have optical flow code now. I haven't checked whether it can actually hold position with it, so INAV is still the plan.",
       },
       {
         kind: "text",
@@ -191,7 +419,7 @@ export const buildLog: BuildLogEntry[] = [
       },
       {
         kind: "text",
-        text: "The current sensor said about 30 A at hover, which is way too much for a 790 g quad. I figured the scale setting was off, but the reading didn't go up with throttle (it went down a little) and it followed the battery voltage almost exactly. A bad scale would still move with load.",
+        text: "The current sensor said about 30 A at hover, which is way too much for a 790 g quad. I figured the scale setting was off, but the reading didn't go up with throttle (it went down a little) and it followed the battery voltage almost exactly. A bad scale would still move with load. (On September 3 I'd marked current sense as working because the number moved under load. Looking at this, I don't think it was ever measuring current.)",
       },
       {
         kind: "text",
@@ -199,11 +427,16 @@ export const buildLog: BuildLogEntry[] = [
       },
       {
         kind: "text",
-        text: "The motors are more interesting. Yesterday's log had a smooth gradient across all four in how hard they were driven, which made me think the weight was off center. Today motors 1 to 3 are within 3% of each other and motor 4 (front left) alone is running about 13% higher, with a new yaw offset. One motor standing apart points at that motor or its prop, not the balance. Spun them all by hand with the power off and that one has noticeably weaker magnetic detents, so I think its magnets are weak, maybe from heat. Haven't confirmed that yet. Gentle hovers until I swap it.",
+        text: "The motors are more interesting. Yesterday's log had a smooth gradient across all four in how hard they were driven, which made me think the weight was off center. Today motors 1 to 3 are within 3% of each other and motor 4 (front left) alone is running about 13% higher, with a new yaw offset. One motor standing apart points at that motor or its prop, not the balance. Spun them all by hand with the power off and that one has noticeably weaker magnetic detents, so I think its magnets are weak, maybe from heat. Haven't confirmed that yet, so gentle hovers for now.",
       },
       {
         kind: "text",
         text: "Gyro noise looks mechanical (it's at motor frequency and moves between axes from one flight to the next), not electrical. Good enough for now.",
+      },
+      {
+        kind: "callout",
+        label: "Update, Nov 9",
+        text: "I'm not replacing motor 4 for now. It flies fine as long as I keep it gentle. I also bridged the CurrentM1 solder jumper on v1, which the current signal goes through, but I haven't looked at the current reading since, so I don't know yet if that was the whole problem.",
       },
     ],
   },
@@ -213,7 +446,7 @@ export const buildLog: BuildLogEntry[] = [
     dateLabel: "October 20, 2026",
     phase: "First flight",
     title: "It flies",
-    standfirst: "No more flipping. Two motors were spinning the wrong way.",
+    standfirst: "Rebuilt the frame, checked motor direction and orientation, and it stopped flipping.",
     media: {
       kind: "video",
       src: "/assets/drone-first-flight.mp4",
@@ -225,11 +458,15 @@ export const buildLog: BuildLogEntry[] = [
     blocks: [
       {
         kind: "text",
-        text: "Found the flip. Nothing was wrong with the board or the firmware. Some of the motor leads were wired backwards, so a motor was spinning clockwise with a counterclockwise prop on it. Swapped the leads and it flies fine now.",
+        text: "It doesn't flip anymore. I rebuilt the frame from scratch with the same parts, tighter this time so the board and gyro sit more rigidly, and I also checked motor direction and board orientation, which I hadn't actually done before the first attempts.",
       },
       {
         kind: "text",
-        text: "This one's on me. I was too eager to see it fly and skipped the basic checks. A spin test with the props off would have caught it in a minute, and I lost a lot more than a minute by not doing one.",
+        text: "That's two changes at once, so I can't say for sure which one fixed it. My bet is direction or orientation, since a wrong motor direction or board alignment gives exactly this kind of full flip at liftoff and a loose mount usually doesn't. I didn't test them separately though.",
+      },
+      {
+        kind: "text",
+        text: "Either way, I tried to fly it before checking the basics. A props-off tilt test checks the gyro, motor order and direction in one go and takes about a minute, and I skipped it because I wanted to see it fly.",
       },
       {
         kind: "text",
@@ -328,7 +565,7 @@ export const buildLog: BuildLogEntry[] = [
       },
       {
         kind: "text",
-        text: "All zeros instead of all ones, which to me says the chip isn't answering (an open line would read high). Wiring checks out, so I'm calling the chip dead. I have spares, so it's a hot air swap, just keeping the heat away from the gyro.",
+        text: "All zeros instead of all ones, which to me says the chip isn't answering (an open line would read high). Wiring checks out, so I'm calling the chip dead. I have five spares, so the plan is to swap it without cooking the gyro next to it.",
       },
       {
         kind: "text",

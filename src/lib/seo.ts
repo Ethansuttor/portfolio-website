@@ -76,7 +76,7 @@ export const PROJECTS_DESCRIPTION =
 
 export const BUILD_LOG_TITLE = "STM32F405 Flight Controller PCB Build Log | Ethan Suttor";
 export const BUILD_LOG_DESCRIPTION =
-  "Dated build log of a custom STM32F405 flight controller PCB: TPS5450 power, BMI270 IMU, a Betaflight target, DMA stream debugging and a GD25Q16E flash fix.";
+  "Build log of a custom STM32F405 flight controller: TPS5450 power, BMI270 IMU, Betaflight targets, DMA debugging, v2 bring-up and a reverse-engineered camera.";
 
 // ---------------------------------------------------------------------------
 // JSON-LD. Every node about Ethan points at one Person @id, so search engines
@@ -282,12 +282,14 @@ export const BUILD_LOG_TOPICS = [
   "TPS5450 buck converter",
   "Bosch BMI270 IMU",
   "Betaflight custom target ETHANF405",
+  "Betaflight custom target IRISF405",
   "DMA stream debugging",
   "GD25Q16E flash driver patch",
   "Winbond W25Q128JV blackbox flash",
   "KiCad 4-layer PCB",
   "Hotplate reflow",
   "Blackbox flight log analysis",
+  "Hubsan H501A camera UART protocol",
 ];
 
 export function buildLogJsonLd(projectSlug: string) {

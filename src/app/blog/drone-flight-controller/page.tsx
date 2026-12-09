@@ -129,8 +129,9 @@ export default function DroneBuildLogPage() {
             </p>
             <p className="text-on-surface/70 text-sm md:text-base leading-relaxed">
               I&apos;ve been keeping this log since May. So far that&apos;s included a gyro that went out of
-              stock mid-design, a flash chip an eighth the size I ordered, and a DMA collision that looked
-              like a hardware fault for a full day.
+              stock mid-design, a flash chip an eighth the size I meant to order, a DMA collision that looked
+              like a hardware fault for a full day, and on v2, a camera out of an old Hubsan drone that I had
+              to reverse engineer to get recording.
             </p>
           </div>
 
