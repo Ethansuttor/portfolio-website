@@ -55,15 +55,16 @@ export const allProjects: Project[] = [
       { label: "W25Q128JV", category: "FLASH" },
     ],
     summary:
-      "An STM32F405 flight controller for a 4S quad, running Betaflight on a target I wrote (ETHANF405). v1 is 80 × 80 mm and flies. v2, called IRIS, is 55 × 55 mm, about 53% less board, and adds 16 MB of blackbox flash, a barometer, GPS and optical flow ports, camera and VTX power, and a 5 V buck sized for 3 A.",
+      "An STM32F405 flight controller for a 4S quad, running Betaflight on targets I wrote (ETHANF405 for v1, IRISF405 for v2). v1 is 80 × 80 mm and flies. v2, called IRIS, is 55 × 55 mm, about 53% less board, and adds 16 MB of blackbox flash, a barometer, GPS and optical flow ports, a header for a salvaged Hubsan camera, and a 5 V buck sized for 3 A. v2 is built and running on the bench; it hasn't flown yet.",
     description:
-      "A flight controller for a quad, built around an STM32F405 and running Betaflight on a custom target (ETHANF405). The ESC I paired it with (a Flycolor Raptor BLS-04) has no BEC, so the board makes its own 5 V from the pack with a TPS5450 buck. v1 had a separate LDO for the IMU, which made swapping to a Bosch BMI270 painless when the IMU I designed around went out of stock, and solder jumpers that let me bring the power tree up one stage at a time. v1 flies now, and its flight logs drove most of v2: the 2 MB flash filled in about 85 seconds, the current sensor turned out to be reading a floating ADC pin, and the 5 V rail was limited to about 1.5 A by the inductor. v2 (IRIS) fixes those, drops the board from 80 × 80 mm to 55 × 55 mm on the standard 30.5 mm pattern, and adds ports for GPS, compass, optical flow and the H501A camera so position hold can come later.",
+      "A flight controller for a quad, built around an STM32F405 and running Betaflight on a custom target (ETHANF405). The ESC I paired it with (a Flycolor Raptor BLS-04) has no BEC, so the board makes its own 5 V from the pack with a TPS5450 buck. v1 had a separate LDO for the IMU, which made swapping to a Bosch BMI270 painless when the IMU I designed around went out of stock, and solder jumpers that let me bring the power tree up one stage at a time. v1 flies now, and its flight logs drove most of v2: the 2 MB flash filled in about 85 seconds, the current sensor turned out to be reading a floating ADC pin, and the 5 V rail was limited to about 1.5 A by the inductor. v2 (IRIS) fixes those, drops the board from 80 × 80 mm to 55 × 55 mm on the standard 30.5 mm pattern, and adds ports for GPS, compass, optical flow and the H501A camera so position hold can come later. v2 was built in November 2026 and came up on the first board revision after one reflow to fix the gyro. The flight controller now starts and stops the camera's SD recording and takes photos over a UART protocol I worked out from Hubsan's own firmware, and live video runs through the salvaged Hubsan VTX.",
     technicalDetails: [
       { label: "MCU", detail: "STM32F405RGT6 (168 MHz Cortex-M4 with FPU) on both boards. v2 moves motors 3 and 4 to TIM4 (PB6/PB7) to free all six U(S)ARTs; DShot and SPI DMA streams checked against Betaflight source and CubeMX before layout" },
-      { label: "Power Tree", detail: "TPS5450 buck from 3S or 4S (12.6 to 16.8 V). v2 uses a 15 µH inductor rated 9 A, SS54 diodes and a 35 mΩ polymer output cap for 3 A continuous, where v1's 2 A inductor limited the rail to about 1.5 A. Single AP2112K 3.3 V rail, with a ferrite bead footprint on the IMU supply" },
+      { label: "Power Tree", detail: "TPS5450 buck from 3S or 4S (12.6 to 16.8 V). v2 uses a 15 µH inductor rated 9 A, SS54 diodes and a 330 µF polymer output cap, sized for 3 A continuous (not yet tested on a battery), where v1's 2 A inductor limited the rail to about 1.5 A. Single AP2112K 3.3 V rail, with a ferrite bead footprint on the IMU supply" },
       { label: "IMU & Baro", detail: "Bosch BMI270 6-axis IMU near the stack centre. v2 adds a Goertek SPA06-003 barometer (DPS368 second source on the same footprint) on I2C1" },
       { label: "Blackbox", detail: "v2: Winbond W25Q128JV, 16 MB, about 11 minutes per log at 1/4 sampling and in Betaflight's stock flash table. v1 has a 2 MB GD25Q16E (wrong part ordered) that needed a driver table patch and holds about 85 seconds" },
       { label: "Expansion", detail: "JST-GH GPS and compass port in Pixhawk pin order, spare I2C port, optical flow port on USART3, 8 pin H501A camera header, AIO camera/VTX power pads, i-BUS telemetry to the FS-iA6B on UART4, ELRS pad on USART1" },
+      { label: "Camera", detail: "Salvaged Hubsan H501A camera on UART5 (J1). The FC sends 0x80 frames whose payload byte 26 toggles record (bit 0) and photo (bit 1), worked out by disassembling Hubsan's camera app. Live composite video goes through the salvaged EA4001821 5.8 GHz VTX to the Hubsan remote at 5765 MHz" },
       { label: "PCB & Fab", detail: "v2: 55 × 55 mm, 4 layers (In1 solid GND, In2 3.3 V plane), black mask, 30.5 mm mounting holes. v1: 80 × 80 mm, ENIG, single-sided SMD for one hotplate reflow pass. Both mate to the BLS-04 through its 10 pin SH1.0 harness" },
     ],
     images: [
@@ -114,10 +115,10 @@ export const allProjects: Project[] = [
     blogHref: "/blog/drone-flight-controller",
     seoTitle: "Custom STM32F405 Drone Flight Controller PCB | Ethan Suttor",
     seoDescription:
-      "STM32F405 drone flight controller PCB designed in KiCad: TPS5450 buck power tree, BMI270 IMU, custom Betaflight target ETHANF405, and a 55 mm 4-layer v2 board.",
-    keywords: ["Flight Controller", "PCB Design", "Embedded Systems", "STM32F405RGT6", "Betaflight custom target", "ETHANF405", "Power Electronics", "Buck Converter", "DShot", "DMA", "4-layer PCB", "Quadcopter"],
+      "STM32F405 drone flight controller PCB designed in KiCad: TPS5450 buck power tree, BMI270 IMU, custom Betaflight targets, and IRIS, a 55 mm 4-layer v2 board.",
+    keywords: ["Flight Controller", "PCB Design", "Embedded Systems", "STM32F405RGT6", "Betaflight custom target", "ETHANF405", "IRISF405", "Power Electronics", "Buck Converter", "DShot", "DMA", "4-layer PCB", "Quadcopter"],
     datePublished: "2026-07-23",
-    dateModified: "2026-11-10",
+    dateModified: "2026-12-08",
   },
   {
     slug: "dual-factor-hardware-security",

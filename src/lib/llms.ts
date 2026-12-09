@@ -119,16 +119,19 @@ function projectSection(p: Project) {
 }
 
 /** The debugging lessons from the log, summarised up front so an agent
- *  doesn't have to read all sixteen entries to find them. */
+ *  doesn't have to read every entry to find them. */
 const KEY_FINDINGS = [
   "**ADC read 0 V because of a DMA stream collision (Aug 19, 2026).** On the STM32F405, Betaflight's ADC1 and the gyro's SPI1 default to the same DMA stream. SPI1 claims it first and `adc_stm32f4xx.c` silently returns without an error, while the internal Vref/temperature channels (no DMA) look healthy. Fix: `#define ADC1_DMA_OPT 1` (ADC1 on DMA2 Stream 4) in the ETHANF405 target. Lesson: check every DMA user, not only the motors.",
   "**The \"dead\" blackbox flash was a missing driver table entry (Sep 14, 2026).** `flash_info` printed all zeros, so the GD25Q16E chip was assumed dead. A debug build showed it answering `C8 40 15` (correct JEDEC ID); Betaflight 4.5.5 does not list that ID, so the driver discarded it. Fix: add `{ 0xC84015, 104, 50, 32, 256 }` to the table in `flash_m25p16.c` (geometry copied from the W25Q16 entry). Not upstream, so it is re-applied on every clean build.",
   "**A 3 Ω reading to ground was a probe on a capacitor pad, not a dead board.** Probing 0.5 mm-pitch MCU pins while powered cracked capacitor C12; removing it fixed the board. Lesson: power the board and observe before declaring a part dead.",
-  "**First-flight flips were reversed motor leads.** Two motors spun the wrong way for their props. A props-off spin test would have caught it.",
-  "**Current sensor read ~30 A at hover because the ADC pin was floating.** The reading tracked battery voltage instead of throttle, pointing to charge left over from the previous ADC channel. v2 adds a pulldown.",
+  "**First-flight flips stopped after a frame rebuild plus a motor direction and orientation check (Oct 20, 2026).** Two changes were made at once, so the cause was never isolated; direction or orientation is the likely one. A props-off tilt test before the first arm would have caught either.",
+  "**Current sensor read ~30 A at hover, most likely because the ADC pin was floating.** The reading tracked battery voltage instead of throttle, pointing to charge left over from the previous ADC channel. v2 adds a pulldown.",
   "**Motor 4 and the flash chip shared a DMA stream** in the v1 pin plan (moved before layout), and again in v2 (Betaflight gives the stream to the motor; flash reads run without DMA).",
   "**Sourcing:** the TDK ICM-42605 IMU went reel-only mid-design, so the board was reworked for a Bosch BMI270 (Betaflight caps its loop at 3.2 kHz). Having the IMU on its own LDO made the swap easier.",
-  "**v1 → v2 (IRIS):** 80 × 80 mm → 55 × 55 mm (about 53% less area) on a 30.5 mm stack; 2 MB → 16 MB blackbox flash (85 s → about 11 min logs); 5 V buck inductor upgraded so the rail does 3 A instead of ~1.5 A; adds barometer, GPS/compass, optical flow and camera ports.",
+  "**v1 → v2 (IRIS):** 80 × 80 mm → 55 × 55 mm (about 53% less area) on a 30.5 mm stack; 2 MB → 16 MB blackbox flash (85 s → about 11 min logs); 5 V buck inductor upgraded so the rail is sized for 3 A instead of ~1.5 A; adds barometer, GPS/compass, optical flow and camera ports.",
+  "**v2 gyro missing on first power (Nov 20 to 21, 2026).** Flashing the v1 firmware (same gyro pins and driver) also found no gyro, which ruled out the v2 target; a whole-board hot plate reflow fixed it.",
+  "**v2 USB dropouts were the USB-C connector, not firmware (Nov 23, 2026).** A Windows USB trace showed transaction errors and no STALLs; reworking J2 fixed it.",
+  "**Hubsan H501A camera protocol (Nov 23 to 24, 2026).** Frames are `FF len payload XOR 55`. The camera app only handles types 0x80 and 0x91; in 0x80, payload byte 26 bit 0 toggles recording and bit 1 takes a photo. The V1.1.1 app needs the frame streamed (every 200 ms), not sent once.",
 ];
 
 export function llmsFullTxt() {
