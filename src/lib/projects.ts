@@ -122,6 +122,85 @@ export const allProjects: Project[] = [
     dateModified: "2026-12-08",
   },
   {
+    slug: "kicad-hot-loop-analyzer",
+    featured: true,
+    title: "KiCad Hot Loop and Current Path Analyzer",
+    tag: "Personal project · PCB analysis tool",
+    techStack: [
+      { label: "KiCad 10 IPC API", category: "EDA" },
+      { label: "Python", category: "LANGUAGE" },
+      { label: "NumPy / SciPy", category: "NUMERICS" },
+      { label: "Shapely", category: "GEOMETRY" },
+      { label: "Matplotlib", category: "PLOTS" },
+    ],
+    summary:
+      "A KiCad 10 plugin that finds the buck converters on a board, traces each switching hot loop through the input caps, and estimates its inductance and the voltage spike it causes. On my flight controller it puts the v1 loop at about 3.2 nH and the v2 (IRIS) loop at about 2.4 nH. It only reads the board and never changes it.",
+    description:
+      "I wanted a quick way to check the switching loops on my flight controller boards without exporting to a field solver, so this tool reads the routed board straight out of the KiCad 10 PCB editor through the IPC API. It finds the bucks (the TPS5430 and TPS5450 are built in, anything else is picked up by its SW, PH or LX pin), traces the hot loop for each input capacitor, and estimates the loop inductance from the copper, the vias and the parts. From that it gives the spike you would see at 5, 10 and 20 ns switching edges, ripple numbers including capacitor ESR, and how the switching current shares between parallel input caps. It also draws a heat map of where the switching current flows, a DC current density map that flags necked-down copper, markers for sensitive nets that run close to the switch node, and a ranked list of the worst decoupling loops. Most of the code was written with Claude; I decided what it needed to check and the results below are from running it on the two revisions of my flight controller. It hasn't been run inside a real KiCad install yet, and I treat its numbers as about 30% accurate.",
+    technicalDetails: [
+      { label: "Board input", detail: "Reads tracks, zones, vias and pads from the open board over the KiCad 10 IPC API (kicad-python). It hashes the .kicad_pcb before and after a run and never writes to it." },
+      { label: "Loop inductance", detail: "Image-model inductance for loops over a plane, partial inductance for via barrels, plus a per-part estimate from package geometry. A Neumann bound with no plane is reported alongside as the worst case." },
+      { label: "Spike and ripple", detail: "Spike estimated as L × Ipk / t_edge at 5, 10 and 20 ns, with a live edge-time box in the HTML report. Ripple includes ESR, and current share is split across parallel input caps." },
+      { label: "Current maps", detail: "Switching current field drawn as a heat map with arrows using an image-current model; DC current density solved on a mesh with an IPC-2221 neck check." },
+      { label: "Zone fill", detail: "Uses its own zone filler; filled copper matched KiCad's Gerber output with 0.91 to 0.99 area overlap. Mesh results changed by about 2% between 0.15 and 0.05 mm grids." },
+      { label: "Results on my boards", detail: "v1: U5 loop through C5 about 3.2 nH (1.58 nH board, 1.62 nH parts), 32 mm² enclosed, about 0.4 V spike at 10 ns. v2: U6 loop through C9 about 2.4 nH (0.50 nH board, 1.93 nH parts), 20 mm² enclosed, about 0.8 V. Runs took 10.1 s and 5.0 s." },
+    ],
+    objective:
+      "Get a fast, read-only answer to how good a buck's input loop is while I'm still routing, and see where the switching current actually goes, instead of guessing from the layout.",
+    architecture:
+      "The plugin pulls the board geometry over the IPC API, fills the zones itself, then builds a separate model for each buck and input capacitor. The inductance, spike and ripple numbers go into a table, and the current maps and markers are drawn over the board outline with Matplotlib into an HTML report. On v2 it pointed out that CURR_ADC runs 2.35 mm from the switch node (with ground on the inner layer between them), and that the worst decoupling loop on both boards is U3 pin 8 with C30: about 2.5 nH on v1 and 4.8 nH on v2.",
+    images: [
+      { src: "/assets/hotloop/hotloop-v2-overview.png", alt: "Hot loop analyzer overview of the IRIS v2 flight controller: board outline with a switching current heat map around the buck converter and its input capacitors", caption: "IRIS v2 overview: switching current and problem markers" },
+      { src: "/assets/hotloop/hotloop-v2-switching-current.png", alt: "Heat map with arrows showing switching current flowing between the buck converter, input capacitors and ground plane on the v2 board", caption: "v2 switching current field", aspect: "landscape" },
+      { src: "/assets/hotloop/hotloop-v2-dc-current.png", alt: "DC current density map of the v2 power path, brighter where the copper carries more current", caption: "v2 DC current density" },
+      { src: "/assets/hotloop/hotloop-v1-hot-loop-paths.png", alt: "Traced hot loop paths for each input capacitor on the v1 flight controller", caption: "v1 hot loop paths", aspect: "portrait" },
+    ],
+    seoTitle: "KiCad Hot Loop Analyzer: Buck Loop Inductance | Ethan Suttor",
+    seoDescription:
+      "A read-only KiCad 10 plugin that traces buck converter hot loops, estimates loop inductance and switching spikes, and maps switching and DC current on a board.",
+    keywords: ["KiCad plugin", "Hot loop", "Loop inductance", "Buck converter layout", "Power integrity", "PCB analysis", "Python", "IPC API"],
+    datePublished: "2026-12-15",
+    dateModified: "2026-12-15",
+  },
+  {
+    slug: "paul-local-voice-assistant",
+    featured: true,
+    title: "Paul: A Local Voice Assistant on an Old Laptop",
+    tag: "Personal project · Local AI",
+    techStack: [
+      { label: "MiniCPM5 1B (fine-tuned)", category: "LLM" },
+      { label: "Ollama", category: "SERVING" },
+      { label: "SetFit", category: "ROUTER" },
+      { label: "Gradium Phonon", category: "TTS" },
+      { label: "Kinect v2", category: "MIC" },
+      { label: "Home Assistant MCP", category: "TOOLS" },
+    ],
+    summary:
+      "Paul is a small, slightly dumb Jarvis that runs entirely on an old Toshiba laptop with no GPU. He listens through a Kinect v2 microphone, answers questions about my projects from my own notes, and controls the lights through Home Assistant. Nothing, video included, leaves the machine.",
+    description:
+      "Paul runs on a Toshiba Satellite (i7-4720HQ, 16 GB, Debian) that is on all the time anyway. The rule from the start was that everything stays local: no cloud model, and no video or personal data leaves the laptop. He hears me through the Kinect v2's microphone array (the light panel's mic is the backup), and I turn listening on and off from a tile on my ESP32-S3 light panel. A small SetFit classifier decides whether a request needs a tool or is just conversation, then a fine-tuned MiniCPM5 1B served by Ollama writes the reply and calls tools: Home Assistant over MCP for the lights (he works out which lamp I mean instead of needing exact names), a search over my project notes, and the Kinect for where I am in the room. Replies are spoken with Gradium Phonon, which replaced Piper because Piper didn't sound good. I want him to talk like JARVIS, so he pushes back and makes jokes.",
+    technicalDetails: [
+      { label: "Hardware", detail: "Toshiba Satellite laptop, i7-4720HQ (AVX2), 16 GB RAM, Debian trixie, CPU only. I decided against running the model on my desktop GPU so everything stays on one always-on box." },
+      { label: "Model", detail: "MiniCPM5 1B, fine-tuned in several rounds on Google Colab. The tuned 1B beat the 2B it replaced on this laptop, and a tuned LFM3 1.7B was ruled out because every reply took about 30 s." },
+      { label: "Routing", detail: "A SetFit classifier sends each request either to the tool path or straight to chat before the LLM runs." },
+      { label: "Notes", detail: "My project notes are markdown files collected with a small script and searched as a tool, so Paul decides when to look something up instead of having it stuffed into every prompt." },
+      { label: "Voice", detail: "Kinect v2 mic in, end of speech detected by silence, Gradium Phonon text to speech out." },
+    ],
+    objective:
+      "A useful assistant that is fast enough to talk to on a ten-year-old CPU, relies on tools instead of facts baked into the model, and keeps everything in my apartment.",
+    architecture:
+      "Mic audio goes to speech to text, then the router, then the LLM, which can call the light, notes and position tools before the reply goes to text to speech. The light panel only toggles listening and shows Paul's status and errors. The fine-tuning goal for the later rounds is a small model that calls many tools and knows when to use them, with a larger model's answers used as teacher data.",
+    images: [
+      { src: "/assets/paul/paul-pipeline.png", alt: "Block diagram of Paul: Kinect v2 microphone to speech to text, SetFit router, fine-tuned MiniCPM5 1B with Home Assistant, notes search and Kinect position tools, then text to speech", caption: "How a request moves through Paul", aspect: "landscape" },
+    ],
+    seoTitle: "Paul: Local Voice Assistant on a CPU-Only Laptop | Ethan Suttor",
+    seoDescription:
+      "A fully local voice assistant on an old laptop: Kinect v2 mic, SetFit router, fine-tuned MiniCPM5 1B on Ollama, Home Assistant tools and local text to speech.",
+    keywords: ["Local LLM", "Voice assistant", "Edge AI", "Fine-tuning", "MiniCPM", "Ollama", "SetFit", "Home Assistant", "Kinect v2"],
+    datePublished: "2026-12-15",
+    dateModified: "2026-12-15",
+  },
+  {
     slug: "dual-factor-hardware-security",
     featured: true,
     title: "Dual-Factor Hardware Security System",
@@ -250,85 +329,6 @@ export const allProjects: Project[] = [
     keywords: ["Robotics", "Embedded C", "PID Control", "Computer Vision", "OpenCV", "Sensor Fusion", "KIPR Wallaby", "Autonomous Robot"],
     datePublished: "2026-05-17",
     dateModified: "2026-05-17",
-  },
-  {
-    slug: "kicad-hot-loop-analyzer",
-    featured: false,
-    title: "KiCad Hot Loop and Current Path Analyzer",
-    tag: "Personal project · PCB analysis tool",
-    techStack: [
-      { label: "KiCad 10 IPC API", category: "EDA" },
-      { label: "Python", category: "LANGUAGE" },
-      { label: "NumPy / SciPy", category: "NUMERICS" },
-      { label: "Shapely", category: "GEOMETRY" },
-      { label: "Matplotlib", category: "PLOTS" },
-    ],
-    summary:
-      "A KiCad 10 plugin that finds the buck converters on a board, traces each switching hot loop through the input caps, and estimates its inductance and the voltage spike it causes. On my flight controller it puts the v1 loop at about 3.2 nH and the v2 (IRIS) loop at about 2.4 nH. It only reads the board and never changes it.",
-    description:
-      "I wanted a quick way to check the switching loops on my flight controller boards without exporting to a field solver, so this tool reads the routed board straight out of the KiCad 10 PCB editor through the IPC API. It finds the bucks (the TPS5430 and TPS5450 are built in, anything else is picked up by its SW, PH or LX pin), traces the hot loop for each input capacitor, and estimates the loop inductance from the copper, the vias and the parts. From that it gives the spike you would see at 5, 10 and 20 ns switching edges, ripple numbers including capacitor ESR, and how the switching current shares between parallel input caps. It also draws a heat map of where the switching current flows, a DC current density map that flags necked-down copper, markers for sensitive nets that run close to the switch node, and a ranked list of the worst decoupling loops. Most of the code was written with Claude; I decided what it needed to check and the results below are from running it on the two revisions of my flight controller. It hasn't been run inside a real KiCad install yet, and I treat its numbers as about 30% accurate.",
-    technicalDetails: [
-      { label: "Board input", detail: "Reads tracks, zones, vias and pads from the open board over the KiCad 10 IPC API (kicad-python). It hashes the .kicad_pcb before and after a run and never writes to it." },
-      { label: "Loop inductance", detail: "Image-model inductance for loops over a plane, partial inductance for via barrels, plus a per-part estimate from package geometry. A Neumann bound with no plane is reported alongside as the worst case." },
-      { label: "Spike and ripple", detail: "Spike estimated as L × Ipk / t_edge at 5, 10 and 20 ns, with a live edge-time box in the HTML report. Ripple includes ESR, and current share is split across parallel input caps." },
-      { label: "Current maps", detail: "Switching current field drawn as a heat map with arrows using an image-current model; DC current density solved on a mesh with an IPC-2221 neck check." },
-      { label: "Zone fill", detail: "Uses its own zone filler; filled copper matched KiCad's Gerber output with 0.91 to 0.99 area overlap. Mesh results changed by about 2% between 0.15 and 0.05 mm grids." },
-      { label: "Results on my boards", detail: "v1: U5 loop through C5 about 3.2 nH (1.58 nH board, 1.62 nH parts), 32 mm² enclosed, about 0.4 V spike at 10 ns. v2: U6 loop through C9 about 2.4 nH (0.50 nH board, 1.93 nH parts), 20 mm² enclosed, about 0.8 V. Runs took 10.1 s and 5.0 s." },
-    ],
-    objective:
-      "Get a fast, read-only answer to how good a buck's input loop is while I'm still routing, and see where the switching current actually goes, instead of guessing from the layout.",
-    architecture:
-      "The plugin pulls the board geometry over the IPC API, fills the zones itself, then builds a separate model for each buck and input capacitor. The inductance, spike and ripple numbers go into a table, and the current maps and markers are drawn over the board outline with Matplotlib into an HTML report. On v2 it pointed out that CURR_ADC runs 2.35 mm from the switch node (with ground on the inner layer between them), and that the worst decoupling loop on both boards is U3 pin 8 with C30: about 2.5 nH on v1 and 4.8 nH on v2.",
-    images: [
-      { src: "/assets/hotloop/hotloop-v2-overview.png", alt: "Hot loop analyzer overview of the IRIS v2 flight controller: board outline with a switching current heat map around the buck converter and its input capacitors", caption: "IRIS v2 overview: switching current and problem markers" },
-      { src: "/assets/hotloop/hotloop-v2-switching-current.png", alt: "Heat map with arrows showing switching current flowing between the buck converter, input capacitors and ground plane on the v2 board", caption: "v2 switching current field", aspect: "landscape" },
-      { src: "/assets/hotloop/hotloop-v2-dc-current.png", alt: "DC current density map of the v2 power path, brighter where the copper carries more current", caption: "v2 DC current density" },
-      { src: "/assets/hotloop/hotloop-v1-hot-loop-paths.png", alt: "Traced hot loop paths for each input capacitor on the v1 flight controller", caption: "v1 hot loop paths", aspect: "portrait" },
-    ],
-    seoTitle: "KiCad Hot Loop Analyzer: Buck Loop Inductance | Ethan Suttor",
-    seoDescription:
-      "A read-only KiCad 10 plugin that traces buck converter hot loops, estimates loop inductance and switching spikes, and maps switching and DC current on a board.",
-    keywords: ["KiCad plugin", "Hot loop", "Loop inductance", "Buck converter layout", "Power integrity", "PCB analysis", "Python", "IPC API"],
-    datePublished: "2026-12-15",
-    dateModified: "2026-12-15",
-  },
-  {
-    slug: "paul-local-voice-assistant",
-    featured: false,
-    title: "Paul: A Local Voice Assistant on an Old Laptop",
-    tag: "Personal project · Local AI",
-    techStack: [
-      { label: "MiniCPM5 1B (fine-tuned)", category: "LLM" },
-      { label: "Ollama", category: "SERVING" },
-      { label: "SetFit", category: "ROUTER" },
-      { label: "Gradium Phonon", category: "TTS" },
-      { label: "Kinect v2", category: "MIC" },
-      { label: "Home Assistant MCP", category: "TOOLS" },
-    ],
-    summary:
-      "Paul is a small, slightly dumb Jarvis that runs entirely on an old Toshiba laptop with no GPU. He listens through a Kinect v2 microphone, answers questions about my projects from my own notes, and controls the lights through Home Assistant. Nothing, video included, leaves the machine.",
-    description:
-      "Paul runs on a Toshiba Satellite (i7-4720HQ, 16 GB, Debian) that is on all the time anyway. The rule from the start was that everything stays local: no cloud model, and no video or personal data leaves the laptop. He hears me through the Kinect v2's microphone array (the light panel's mic is the backup), and I turn listening on and off from a tile on my ESP32-S3 light panel. A small SetFit classifier decides whether a request needs a tool or is just conversation, then a fine-tuned MiniCPM5 1B served by Ollama writes the reply and calls tools: Home Assistant over MCP for the lights (he works out which lamp I mean instead of needing exact names), a search over my project notes, and the Kinect for where I am in the room. Replies are spoken with Gradium Phonon, which replaced Piper because Piper didn't sound good. I want him to talk like JARVIS, so he pushes back and makes jokes.",
-    technicalDetails: [
-      { label: "Hardware", detail: "Toshiba Satellite laptop, i7-4720HQ (AVX2), 16 GB RAM, Debian trixie, CPU only. I decided against running the model on my desktop GPU so everything stays on one always-on box." },
-      { label: "Model", detail: "MiniCPM5 1B, fine-tuned in several rounds on Google Colab. The tuned 1B beat the 2B it replaced on this laptop, and a tuned LFM3 1.7B was ruled out because every reply took about 30 s." },
-      { label: "Routing", detail: "A SetFit classifier sends each request either to the tool path or straight to chat before the LLM runs." },
-      { label: "Notes", detail: "My project notes are markdown files collected with a small script and searched as a tool, so Paul decides when to look something up instead of having it stuffed into every prompt." },
-      { label: "Voice", detail: "Kinect v2 mic in, end of speech detected by silence, Gradium Phonon text to speech out." },
-    ],
-    objective:
-      "A useful assistant that is fast enough to talk to on a ten-year-old CPU, relies on tools instead of facts baked into the model, and keeps everything in my apartment.",
-    architecture:
-      "Mic audio goes to speech to text, then the router, then the LLM, which can call the light, notes and position tools before the reply goes to text to speech. The light panel only toggles listening and shows Paul's status and errors. The fine-tuning goal for the later rounds is a small model that calls many tools and knows when to use them, with a larger model's answers used as teacher data.",
-    images: [
-      { src: "/assets/paul/paul-pipeline.png", alt: "Block diagram of Paul: Kinect v2 microphone to speech to text, SetFit router, fine-tuned MiniCPM5 1B with Home Assistant, notes search and Kinect position tools, then text to speech", caption: "How a request moves through Paul", aspect: "landscape" },
-    ],
-    seoTitle: "Paul: Local Voice Assistant on a CPU-Only Laptop | Ethan Suttor",
-    seoDescription:
-      "A fully local voice assistant on an old laptop: Kinect v2 mic, SetFit router, fine-tuned MiniCPM5 1B on Ollama, Home Assistant tools and local text to speech.",
-    keywords: ["Local LLM", "Voice assistant", "Edge AI", "Fine-tuning", "MiniCPM", "Ollama", "SetFit", "Home Assistant", "Kinect v2"],
-    datePublished: "2026-12-15",
-    dateModified: "2026-12-15",
   },
   {
     slug: "esp32-obd2-logger",
