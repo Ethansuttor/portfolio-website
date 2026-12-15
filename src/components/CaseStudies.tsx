@@ -4,7 +4,6 @@ import { allProjects, type Project } from "@/lib/projects";
 import { buildLog, buildStatus } from "@/lib/buildLog";
 import { BUILD_LOG_HREF } from "@/lib/site";
 import { ArrowRightIcon } from "@/components/icons";
-import { InViewVideo } from "@/components/InViewVideo";
 import { SectionHeading } from "@/components/SectionHeading";
 
 /**
@@ -25,27 +24,23 @@ function ViewProjectLink({ project }: { project: Project }) {
 }
 
 function FeaturedProject({ project }: { project: Project }) {
-  const clip = project.images.find((img) => img.video && img.poster);
+  // The first still photo is the project's main photo; clips stay in the write-up gallery.
+  const cover = project.images.find((img) => !img.video) ?? project.images[0];
   const latest = buildLog[0];
 
   return (
     <article className="group relative grid grid-cols-1 lg:grid-cols-12 rounded-md border border-outline-variant bg-surface-container-low overflow-hidden">
       <figure className="relative lg:col-span-5 aspect-[4/5] sm:aspect-[16/11] lg:aspect-auto lg:min-h-[640px] bg-background">
-        {clip?.poster ? (
-          <InViewVideo
-            src={clip.src}
-            poster={clip.poster}
-            label={clip.alt}
-            className="absolute inset-0 w-full h-full object-cover object-[center_35%]"
-            // The figcaption covers the bottom edge, so the pause button goes top-right.
-            controlClassName="top-3 right-3"
-          />
-        ) : (
-          <Image src={project.images[0].src} alt={project.images[0].alt} fill sizes="(max-width: 1024px) 100vw, 40vw" className="object-cover" />
-        )}
-        {clip && (
+        <Image
+          src={cover.src}
+          alt={cover.alt}
+          fill
+          sizes="(max-width: 1024px) 100vw, 40vw"
+          className="object-cover object-[center_55%]"
+        />
+        {cover.caption && (
           <figcaption className="absolute left-0 bottom-0 right-0 px-5 py-3 text-sm text-on-surface bg-background/85">
-            Bench test: one motor at full throttle from the FlySky transmitter
+            {cover.caption}
           </figcaption>
         )}
       </figure>
