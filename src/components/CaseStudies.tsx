@@ -32,20 +32,23 @@ function FeaturedProject({ project }: { project: Project }) {
 
   return (
     <article className="group relative grid grid-cols-1 lg:grid-cols-12 rounded-md border border-outline-variant bg-surface-container-low overflow-hidden">
-      <figure className="relative lg:col-span-5 aspect-[4/5] sm:aspect-[16/11] lg:aspect-auto lg:min-h-[640px] bg-background">
-        {clip ? (
-          <CoverCarousel clip={clip} photo={photo} />
-        ) : (
-          <>
-            <Image src={photo.src} alt={photo.alt} fill sizes="(max-width: 1024px) 100vw, 40vw" className="object-cover object-center" />
-            {photo.caption && (
-              <figcaption className="absolute left-0 bottom-0 right-0 px-5 py-3 text-sm text-on-surface bg-background/85">
-                {photo.caption}
-              </figcaption>
-            )}
-          </>
-        )}
-      </figure>
+      {/* The cover is square at every width; on wide screens it sits centred in its column. */}
+      <div className="lg:col-span-5 lg:flex lg:items-center lg:p-8 lg:pr-0">
+        <figure className="relative w-full aspect-square bg-background overflow-hidden lg:rounded-md lg:border lg:border-outline-variant">
+          {clip ? (
+            <CoverCarousel clip={clip} photo={photo} href={`/projects/${project.slug}`} />
+          ) : (
+            <>
+              <Image src={photo.src} alt={photo.alt} fill sizes="(max-width: 1024px) 100vw, 40vw" className="object-cover object-center" />
+              {photo.caption && (
+                <figcaption className="absolute left-0 bottom-0 right-0 px-5 py-3 text-sm text-on-surface bg-background/85">
+                  {photo.caption}
+                </figcaption>
+              )}
+            </>
+          )}
+        </figure>
+      </div>
 
       <div className="lg:col-span-7 flex flex-col p-7 sm:p-10 lg:p-14">
         <p className="text-sm text-on-surface-variant mb-5">

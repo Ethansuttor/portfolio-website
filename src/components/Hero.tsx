@@ -4,17 +4,18 @@ import { BUILD_LOG_HREF, GITHUB_URL, LINKEDIN_URL, RESUME_HREF } from "@/lib/sit
 import { GitHubIcon, LinkedInIcon } from "@/components/icons";
 
 /**
- * Parts called out on the hero photo. x/y are percentages of the cropped
- * hero-board.jpg, measured off the real board; `side` is which way the label
+ * Parts called out on the hero photo. x/y are percentages of hero-iris-v2.jpg,
+ * placed by mapping each part's footprint position in the IRIS v2 KiCad layout
+ * onto the photo through the four mounting holes. `side` is which way the label
  * reaches from its probe point. `mobile: false` drops a callout below `sm`,
  * where five labels would bury the board.
  */
 const callouts = [
-  { x: 48.3, y: 39.8, side: "left", dy: -30, ref: "MCU", part: "STM32F405", note: "168 MHz Cortex-M4" },
-  { x: 88.7, y: 42.2, side: "left", dy: 0, ref: "J2", part: "USB-C", note: "Flashing and config", mobile: false },
-  { x: 18, y: 49.5, side: "right", dy: 18, ref: "U3", part: "SPI flash", note: "Blackbox logging", mobile: false },
-  { x: 52.7, y: 65.5, side: "right", dy: 0, ref: "IMU", part: "BMI270", note: "Its own quiet 3.3 V rail" },
-  { x: 74.7, y: 78.8, side: "left", dy: 0, ref: "U5", part: "TPS5450", note: "4S LiPo to 5 V / 5 A" },
+  { x: 45.1, y: 40.1, side: "left", dy: -30, ref: "U4", part: "STM32F405", note: "168 MHz Cortex-M4" },
+  { x: 57.1, y: 17.6, side: "right", dy: -14, ref: "J2", part: "USB-C", note: "Flashing and config", mobile: false },
+  { x: 64.8, y: 34.5, side: "right", dy: 0, ref: "U3", part: "W25Q128JV", note: "16 MB blackbox flash", mobile: false },
+  { x: 53.3, y: 49.2, side: "right", dy: 22, ref: "U7", part: "BMI270", note: "6-axis IMU" },
+  { x: 40.1, y: 61.3, side: "left", dy: 0, ref: "U6", part: "TPS5450", note: "Pack to 5 V, sized for 3 A" },
 ] as const;
 
 /** Copper routed across the background at 45°, each ending on a pad. Kept to
@@ -108,8 +109,8 @@ function BoardPhoto() {
     <figure className="relative w-full max-w-[640px] mx-auto lg:mr-0">
       <div className="@container relative aspect-square rounded-md overflow-hidden border border-outline-variant">
         <Image
-          src="/assets/hero-board.jpg"
-          alt="The STM32F405 flight controller I designed, assembled after hotplate reflow"
+          src="/assets/hero-iris-v2.jpg"
+          alt="IRIS, the v2 STM32F405 flight controller I designed: a 55 mm square black board powered over USB-C with its status LED lit"
           fill
           priority
           sizes="(max-width: 1024px) 92vw, 640px"
@@ -150,7 +151,7 @@ function BoardPhoto() {
       </div>
 
       <figcaption className="mt-4 text-sm text-on-surface-variant">
-        My first flight controller after hotplate reflow. It flies now, and v2, about half the size, is built and running on the bench.{" "}
+        IRIS, my second flight controller, running on the bench. It is 55 mm square, about half the board of v1, which flies now.{" "}
         <Link href={BUILD_LOG_HREF} className="text-primary underline-offset-4 hover:underline">
           Read the build log
         </Link>
@@ -180,8 +181,8 @@ export function Hero() {
           </h1>
 
           <p className="mt-8 max-w-xl text-lg sm:text-xl md:text-[1.35rem] leading-snug text-on-surface">
-            I lay out circuit boards and write the firmware that runs on them. The board in the photo is a drone flight
-            controller I designed in KiCad and soldered myself.
+            I lay out circuit boards and write the firmware that runs on them. The board in the photo is IRIS, a drone flight
+            controller I designed in KiCad.
           </p>
 
           <div className="mt-10 flex flex-wrap items-center gap-3">
