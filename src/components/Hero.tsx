@@ -8,14 +8,17 @@ import { GitHubIcon, LinkedInIcon } from "@/components/icons";
  * placed by mapping each part's footprint position in the IRIS v2 KiCad layout
  * onto the photo through the four mounting holes. `side` is which way the label
  * reaches from its probe point. `mobile: false` drops a callout below `sm`,
- * where five labels would bury the board.
+ * where eight labels would bury the board.
  */
 const callouts = [
-  { x: 45.1, y: 40.1, side: "left", dy: -30, ref: "U4", part: "STM32F405", note: "168 MHz Cortex-M4" },
+  { x: 45.1, y: 40.1, side: "left", dy: 5, ref: "U4", part: "STM32F405", note: "168 MHz Cortex-M4" },
   { x: 57.1, y: 17.6, side: "right", dy: -14, ref: "J2", part: "USB-C", note: "Flashing and config", mobile: false },
-  { x: 64.8, y: 34.5, side: "right", dy: 0, ref: "U3", part: "W25Q128JV", note: "16 MB blackbox flash", mobile: false },
-  { x: 53.3, y: 49.2, side: "right", dy: 22, ref: "U7", part: "BMI270", note: "6-axis IMU" },
-  { x: 40.1, y: 61.3, side: "left", dy: 0, ref: "U6", part: "TPS5450", note: "Pack to 5 V, sized for 3 A" },
+  { x: 26.4, y: 32.8, side: "right", dy: -45, ref: "U8", part: "SPA06-003", note: "Barometer", mobile: false },
+  { x: 64.8, y: 34.5, side: "right", dy: -20, ref: "U3", part: "W25Q128JV", note: "16 MB blackbox flash", mobile: false },
+  { x: 78.6, y: 45.6, side: "left", dy: 55, ref: "J1", part: "Camera", note: "H501A on UART5", mobile: false },
+  { x: 53.3, y: 49.2, side: "left", dy: 32, ref: "U7", part: "BMI270", note: "6-axis IMU" },
+  { x: 40.1, y: 61.3, side: "right", dy: 28, ref: "U6", part: "TPS5450", note: "Pack to 5 V, sized for 3 A" },
+  { x: 20.4, y: 67.7, side: "right", dy: 50, ref: "J4", part: "GPS", note: "GPS and compass port", mobile: false },
 ] as const;
 
 /** Copper routed across the background at 45°, each ending on a pad. Kept to
@@ -130,6 +133,13 @@ function BoardPhoto() {
               style={{ left: `${c.x}%`, top: `${c.y}%`, animationDelay: `${1100 + i * 160}ms` }}
             >
               <span className="absolute -left-[6px] -top-[6px] block w-3 h-3 rounded-full border-2 border-primary bg-background" />
+              {/* When the label sits above or below its part, a short upright leader joins the dot to the label's line. */}
+              {Math.abs(c.dy) > 12 && (
+                <span
+                  className={`absolute w-px bg-primary/80 ${c.side === "left" ? "-left-2" : "left-2"}`}
+                  style={{ top: Math.min(0, c.dy), height: Math.abs(c.dy) }}
+                />
+              )}
               <span
                 className={`absolute top-0 flex items-center ${c.side === "left" ? "right-2 flex-row-reverse" : "left-2"}`}
                 style={{ transform: `translateY(calc(-50% + ${c.dy}px))` }}
