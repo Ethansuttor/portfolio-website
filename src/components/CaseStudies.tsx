@@ -5,6 +5,7 @@ import { buildLog, buildStatus } from "@/lib/buildLog";
 import { BUILD_LOG_HREF } from "@/lib/site";
 import { ArrowRightIcon } from "@/components/icons";
 import { SectionHeading } from "@/components/SectionHeading";
+import { CoverCarousel } from "@/components/CoverCarousel";
 
 /**
  * Primary link on a project card. Its `::after` is stretched over the whole card
@@ -24,24 +25,25 @@ function ViewProjectLink({ project }: { project: Project }) {
 }
 
 function FeaturedProject({ project }: { project: Project }) {
-  // The first still photo is the project's main photo; clips stay in the write-up gallery.
-  const cover = project.images.find((img) => !img.video) ?? project.images[0];
+  // The cover plays the bench clip, then slides to the main photo (the first still).
+  const clip = project.images.find((img) => img.video && img.poster);
+  const photo = project.images.find((img) => !img.video) ?? project.images[0];
   const latest = buildLog[0];
 
   return (
     <article className="group relative grid grid-cols-1 lg:grid-cols-12 rounded-md border border-outline-variant bg-surface-container-low overflow-hidden">
       <figure className="relative lg:col-span-5 aspect-[4/5] sm:aspect-[16/11] lg:aspect-auto lg:min-h-[640px] bg-background">
-        <Image
-          src={cover.src}
-          alt={cover.alt}
-          fill
-          sizes="(max-width: 1024px) 100vw, 40vw"
-          className="object-cover object-[center_55%]"
-        />
-        {cover.caption && (
-          <figcaption className="absolute left-0 bottom-0 right-0 px-5 py-3 text-sm text-on-surface bg-background/85">
-            {cover.caption}
-          </figcaption>
+        {clip ? (
+          <CoverCarousel clip={clip} photo={photo} />
+        ) : (
+          <>
+            <Image src={photo.src} alt={photo.alt} fill sizes="(max-width: 1024px) 100vw, 40vw" className="object-cover object-center" />
+            {photo.caption && (
+              <figcaption className="absolute left-0 bottom-0 right-0 px-5 py-3 text-sm text-on-surface bg-background/85">
+                {photo.caption}
+              </figcaption>
+            )}
+          </>
         )}
       </figure>
 

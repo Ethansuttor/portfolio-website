@@ -69,7 +69,7 @@ export const allProjects: Project[] = [
       { label: "PCB & Fab", detail: "v2: 55 × 55 mm, 4 layers (In1 solid GND, In2 3.3 V plane), black mask, 30.5 mm mounting holes. v1: 80 × 80 mm, ENIG, single-sided SMD for one hotplate reflow pass. Both mate to the BLS-04 through its 10 pin SH1.0 harness" },
     ],
     images: [
-      { src: "/assets/iris-v2-board.jpg", alt: "The IRIS v2 flight controller: a square black board powered over USB-C with its green status LED lit, the IRIS eye logo in the corner and GPS, I2C, flow and camera connectors around the edges", caption: "IRIS (v2) Board", aspect: "portrait" },
+      { src: "/assets/iris-v2-board.jpg", alt: "The IRIS v2 flight controller: a square black board powered over USB-C with its green status LED lit, the IRIS eye logo in the corner and GPS, I2C, flow and camera connectors around the edges", caption: "IRIS (v2) Board" },
       { src: "/assets/drone-pcb-assembled.jpeg", alt: "Assembled STM32F405 flight controller PCB after hotplate reflow", caption: "v1 Assembled Board", aspect: "portrait" },
       {
         src: "/assets/drone-first-flight.mp4",
