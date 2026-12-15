@@ -180,6 +180,7 @@ export function ProjectArticle({ project, headingLevel = "h2", href }: ProjectAr
           )}
 
           <div className="flex flex-wrap gap-3">
+          {project.githubHref && (
           <a
             href={project.githubHref}
             target="_blank"
@@ -189,6 +190,7 @@ export function ProjectArticle({ project, headingLevel = "h2", href }: ProjectAr
             <GitHubIcon />
             View the code on GitHub
           </a>
+          )}
 
             {project.blogHref && (
               <Link

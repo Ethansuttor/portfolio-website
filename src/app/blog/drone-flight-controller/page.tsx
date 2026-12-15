@@ -251,7 +251,7 @@ export default function DroneBuildLogPage() {
           <Link href="/projects" className="btn-ghost px-5 py-3 text-sm">
             All projects
           </Link>
-          {project && (
+          {project?.githubHref && (
             <a
               href={project.githubHref}
               target="_blank"

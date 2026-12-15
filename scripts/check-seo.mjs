@@ -23,6 +23,9 @@ for (const slug of [
   "fpga-hierarchical-alu",
   "cmos-vlsi-physical-layout",
   "autonomous-vision-guided-robotics",
+  "kicad-hot-loop-analyzer",
+  "paul-local-voice-assistant",
+  "esp32-obd2-logger",
 ]) {
   routes[`/projects/${slug}`] = { file: `projects/${slug}.html`, types: ["TechArticle", "BreadcrumbList"] };
 }

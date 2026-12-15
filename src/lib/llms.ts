@@ -100,7 +100,7 @@ function projectSection(p: Project) {
     "",
     `- URL: ${projectUrl(p)}`,
     `- Type: ${p.tag}`,
-    `- Source code: ${p.githubHref}`,
+    ...(p.githubHref ? [`- Source code: ${p.githubHref}`] : []),
     ...(p.blogHref ? [`- Build log: ${abs(p.blogHref)}`] : []),
     `- Key parts and tools: ${p.techStack.map((c) => `${c.category}: ${c.label}`).join("; ")}`,
     `- Published: ${p.datePublished}; last updated: ${p.dateModified}`,

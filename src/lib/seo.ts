@@ -257,11 +257,15 @@ export function projectJsonLd(project: Project) {
         inLanguage: "en-US",
         isPartOf: { "@type": "CollectionPage", "@id": `${abs("/projects")}#page`, url: abs("/projects") },
         breadcrumb: { "@id": `${url}#breadcrumb` },
-        mentions: {
-          "@type": "SoftwareSourceCode",
-          name: `${project.title} source`,
-          codeRepository: project.githubHref,
-        },
+        ...(project.githubHref
+          ? {
+              mentions: {
+                "@type": "SoftwareSourceCode",
+                name: `${project.title} source`,
+                codeRepository: project.githubHref,
+              },
+            }
+          : {}),
         ...(project.blogHref
           ? { relatedLink: abs(project.blogHref) }
           : {}),
@@ -317,7 +321,7 @@ export function buildLogJsonLd(projectSlug: string) {
         inLanguage: "en-US",
         isPartOf: { "@id": `${url}#blog` },
         breadcrumb: { "@id": `${url}#breadcrumb` },
-        ...(project ? { mentions: { "@type": "SoftwareSourceCode", codeRepository: project.githubHref } } : {}),
+        ...(project?.githubHref ? { mentions: { "@type": "SoftwareSourceCode", codeRepository: project.githubHref } } : {}),
         relatedLink: abs(projectPath),
       },
       {

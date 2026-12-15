@@ -41,6 +41,15 @@ export const experience: TimelineEntry[] = [
     ],
   },
   {
+    active: true,
+    type: "Leadership",
+    role: "Director of Digital Information",
+    company: "Student Government Association",
+    location: "University of Louisville",
+    description:
+      "I look after SGA's digital information, and I've been working on a redesign of the SGA website in Next.js.",
+  },
+  {
     period: "Jan 2026",
     periodEnd: "May 2026",
     active: false,
@@ -61,6 +70,7 @@ export const experience: TimelineEntry[] = [
     location: "University of Louisville",
     description:
       "Ran the chapter's PCB assembly lab for a group of 15+ students, organized hardware design workshops, and held everyone's soldering to IPC standards.",
+    highlights: ["Hardware lead for SoutheastCon 2026"],
   },
   {
     period: "Jan 2025",

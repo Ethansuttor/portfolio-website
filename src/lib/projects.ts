@@ -25,7 +25,8 @@ export type Project = {
   architecture?: string;
   iteration?: string;
   images: ProjectImage[];
-  githubHref: string;
+  /** Omit when the code isn't public yet; the GitHub button is then hidden. */
+  githubHref?: string;
   /** Set when the project has a dated build log to link out to. */
   blogHref?: string;
   /** <title> for the project page. 50 to 65 characters, keyword first. */
@@ -249,6 +250,124 @@ export const allProjects: Project[] = [
     keywords: ["Robotics", "Embedded C", "PID Control", "Computer Vision", "OpenCV", "Sensor Fusion", "KIPR Wallaby", "Autonomous Robot"],
     datePublished: "2026-05-17",
     dateModified: "2026-05-17",
+  },
+  {
+    slug: "kicad-hot-loop-analyzer",
+    featured: false,
+    title: "KiCad Hot Loop and Current Path Analyzer",
+    tag: "Personal project · PCB analysis tool",
+    techStack: [
+      { label: "KiCad 10 IPC API", category: "EDA" },
+      { label: "Python", category: "LANGUAGE" },
+      { label: "NumPy / SciPy", category: "NUMERICS" },
+      { label: "Shapely", category: "GEOMETRY" },
+      { label: "Matplotlib", category: "PLOTS" },
+    ],
+    summary:
+      "A KiCad 10 plugin that finds the buck converters on a board, traces each switching hot loop through the input caps, and estimates its inductance and the voltage spike it causes. On my flight controller it puts the v1 loop at about 3.2 nH and the v2 (IRIS) loop at about 2.4 nH. It only reads the board and never changes it.",
+    description:
+      "I wanted a quick way to check the switching loops on my flight controller boards without exporting to a field solver, so this tool reads the routed board straight out of the KiCad 10 PCB editor through the IPC API. It finds the bucks (the TPS5430 and TPS5450 are built in, anything else is picked up by its SW, PH or LX pin), traces the hot loop for each input capacitor, and estimates the loop inductance from the copper, the vias and the parts. From that it gives the spike you would see at 5, 10 and 20 ns switching edges, ripple numbers including capacitor ESR, and how the switching current shares between parallel input caps. It also draws a heat map of where the switching current flows, a DC current density map that flags necked-down copper, markers for sensitive nets that run close to the switch node, and a ranked list of the worst decoupling loops. Most of the code was written with Claude; I decided what it needed to check and the results below are from running it on the two revisions of my flight controller. It hasn't been run inside a real KiCad install yet, and I treat its numbers as about 30% accurate.",
+    technicalDetails: [
+      { label: "Board input", detail: "Reads tracks, zones, vias and pads from the open board over the KiCad 10 IPC API (kicad-python). It hashes the .kicad_pcb before and after a run and never writes to it." },
+      { label: "Loop inductance", detail: "Image-model inductance for loops over a plane, partial inductance for via barrels, plus a per-part estimate from package geometry. A Neumann bound with no plane is reported alongside as the worst case." },
+      { label: "Spike and ripple", detail: "Spike estimated as L × Ipk / t_edge at 5, 10 and 20 ns, with a live edge-time box in the HTML report. Ripple includes ESR, and current share is split across parallel input caps." },
+      { label: "Current maps", detail: "Switching current field drawn as a heat map with arrows using an image-current model; DC current density solved on a mesh with an IPC-2221 neck check." },
+      { label: "Zone fill", detail: "Uses its own zone filler; filled copper matched KiCad's Gerber output with 0.91 to 0.99 area overlap. Mesh results changed by about 2% between 0.15 and 0.05 mm grids." },
+      { label: "Results on my boards", detail: "v1: U5 loop through C5 about 3.2 nH (1.58 nH board, 1.62 nH parts), 32 mm² enclosed, about 0.4 V spike at 10 ns. v2: U6 loop through C9 about 2.4 nH (0.50 nH board, 1.93 nH parts), 20 mm² enclosed, about 0.8 V. Runs took 10.1 s and 5.0 s." },
+    ],
+    objective:
+      "Get a fast, read-only answer to how good a buck's input loop is while I'm still routing, and see where the switching current actually goes, instead of guessing from the layout.",
+    architecture:
+      "The plugin pulls the board geometry over the IPC API, fills the zones itself, then builds a separate model for each buck and input capacitor. The inductance, spike and ripple numbers go into a table, and the current maps and markers are drawn over the board outline with Matplotlib into an HTML report. On v2 it pointed out that CURR_ADC runs 2.35 mm from the switch node (with ground on the inner layer between them), and that the worst decoupling loop on both boards is U3 pin 8 with C30: about 2.5 nH on v1 and 4.8 nH on v2.",
+    images: [
+      { src: "/assets/hotloop/hotloop-v2-overview.png", alt: "Hot loop analyzer overview of the IRIS v2 flight controller: board outline with a switching current heat map around the buck converter and its input capacitors", caption: "IRIS v2 overview: switching current and problem markers" },
+      { src: "/assets/hotloop/hotloop-v2-switching-current.png", alt: "Heat map with arrows showing switching current flowing between the buck converter, input capacitors and ground plane on the v2 board", caption: "v2 switching current field", aspect: "landscape" },
+      { src: "/assets/hotloop/hotloop-v2-dc-current.png", alt: "DC current density map of the v2 power path, brighter where the copper carries more current", caption: "v2 DC current density" },
+      { src: "/assets/hotloop/hotloop-v1-hot-loop-paths.png", alt: "Traced hot loop paths for each input capacitor on the v1 flight controller", caption: "v1 hot loop paths", aspect: "portrait" },
+    ],
+    seoTitle: "KiCad Hot Loop Analyzer: Buck Loop Inductance | Ethan Suttor",
+    seoDescription:
+      "A read-only KiCad 10 plugin that traces buck converter hot loops, estimates loop inductance and switching spikes, and maps switching and DC current on a board.",
+    keywords: ["KiCad plugin", "Hot loop", "Loop inductance", "Buck converter layout", "Power integrity", "PCB analysis", "Python", "IPC API"],
+    datePublished: "2026-12-15",
+    dateModified: "2026-12-15",
+  },
+  {
+    slug: "paul-local-voice-assistant",
+    featured: false,
+    title: "Paul: A Local Voice Assistant on an Old Laptop",
+    tag: "Personal project · Local AI",
+    techStack: [
+      { label: "MiniCPM5 1B (fine-tuned)", category: "LLM" },
+      { label: "Ollama", category: "SERVING" },
+      { label: "SetFit", category: "ROUTER" },
+      { label: "Gradium Phonon", category: "TTS" },
+      { label: "Kinect v2", category: "MIC" },
+      { label: "Home Assistant MCP", category: "TOOLS" },
+    ],
+    summary:
+      "Paul is a small, slightly dumb Jarvis that runs entirely on an old Toshiba laptop with no GPU. He listens through a Kinect v2 microphone, answers questions about my projects from my own notes, and controls the lights through Home Assistant. Nothing, video included, leaves the machine.",
+    description:
+      "Paul runs on a Toshiba Satellite (i7-4720HQ, 16 GB, Debian) that is on all the time anyway. The rule from the start was that everything stays local: no cloud model, and no video or personal data leaves the laptop. He hears me through the Kinect v2's microphone array (the light panel's mic is the backup), and I turn listening on and off from a tile on my ESP32-S3 light panel. A small SetFit classifier decides whether a request needs a tool or is just conversation, then a fine-tuned MiniCPM5 1B served by Ollama writes the reply and calls tools: Home Assistant over MCP for the lights (he works out which lamp I mean instead of needing exact names), a search over my project notes, and the Kinect for where I am in the room. Replies are spoken with Gradium Phonon, which replaced Piper because Piper didn't sound good. I want him to talk like JARVIS, so he pushes back and makes jokes.",
+    technicalDetails: [
+      { label: "Hardware", detail: "Toshiba Satellite laptop, i7-4720HQ (AVX2), 16 GB RAM, Debian trixie, CPU only. I decided against running the model on my desktop GPU so everything stays on one always-on box." },
+      { label: "Model", detail: "MiniCPM5 1B, fine-tuned in several rounds on Google Colab. The tuned 1B beat the 2B it replaced on this laptop, and a tuned LFM3 1.7B was ruled out because every reply took about 30 s." },
+      { label: "Routing", detail: "A SetFit classifier sends each request either to the tool path or straight to chat before the LLM runs." },
+      { label: "Notes", detail: "My project notes are markdown files collected with a small script and searched as a tool, so Paul decides when to look something up instead of having it stuffed into every prompt." },
+      { label: "Voice", detail: "Kinect v2 mic in, end of speech detected by silence, Gradium Phonon text to speech out." },
+    ],
+    objective:
+      "A useful assistant that is fast enough to talk to on a ten-year-old CPU, relies on tools instead of facts baked into the model, and keeps everything in my apartment.",
+    architecture:
+      "Mic audio goes to speech to text, then the router, then the LLM, which can call the light, notes and position tools before the reply goes to text to speech. The light panel only toggles listening and shows Paul's status and errors. The fine-tuning goal for the later rounds is a small model that calls many tools and knows when to use them, with a larger model's answers used as teacher data.",
+    images: [
+      { src: "/assets/paul/paul-pipeline.png", alt: "Block diagram of Paul: Kinect v2 microphone to speech to text, SetFit router, fine-tuned MiniCPM5 1B with Home Assistant, notes search and Kinect position tools, then text to speech", caption: "How a request moves through Paul", aspect: "landscape" },
+    ],
+    seoTitle: "Paul: Local Voice Assistant on a CPU-Only Laptop | Ethan Suttor",
+    seoDescription:
+      "A fully local voice assistant on an old laptop: Kinect v2 mic, SetFit router, fine-tuned MiniCPM5 1B on Ollama, Home Assistant tools and local text to speech.",
+    keywords: ["Local LLM", "Voice assistant", "Edge AI", "Fine-tuning", "MiniCPM", "Ollama", "SetFit", "Home Assistant", "Kinect v2"],
+    datePublished: "2026-12-15",
+    dateModified: "2026-12-15",
+  },
+  {
+    slug: "esp32-obd2-logger",
+    featured: false,
+    title: "ESP32-S3 OBD2 Logger for My CR-V (in design)",
+    tag: "Personal project · PCB design, in progress",
+    techStack: [
+      { label: "ESP32-S3", category: "MCU" },
+      { label: "TCAN3413", category: "CAN" },
+      { label: "LMR51625", category: "POWER" },
+      { label: "W25Q128 + microSD", category: "STORAGE" },
+      { label: "LSM6DSOX", category: "IMU" },
+      { label: "MAX-M10S", category: "GNSS" },
+      { label: "KiCad", category: "EDA" },
+    ],
+    summary:
+      "A read-only OBD2 logger for my 2009 Honda CR-V, built around an ESP32-S3 and a CAN FD transceiver. It is still on paper: the schematic is started and I'll route the board myself. The plan is to log raw CAN frames to flash so a sudden power loss can't corrupt the log, then use the data to spot slow drifts before they turn into a check engine light.",
+    description:
+      "The CR-V's diagnostic bus is on OBD2 pins 6 and 14, so the logger talks CAN through a TCAN3413 behind a PESD2CANFD24V ESD diode and an ACT45B common mode choke. It never writes to the car. Power comes off pin 16 through a PTC fuse, an SMCJ33CA TVS and a Schottky into an LMR51625 buck, with a TLV3012 comparator watching the input so the ESP32 gets a warning and about 54 mJ of holdup from 1000 µF to close out the log when the key goes off. Logs go to a 16 MB NOR flash first and a microSD card second, with an LSM6DSOX IMU and a MAX-M10S GPS for context and USB-C (data only) to pull data or feed the head unit. At startup it tries 500 kbit/s 11-bit CAN first, then 29-bit, then 250 kbit/s, and it polls fast values at 10 Hz, slower ones at 1 Hz and the slowest every 10 s, with trouble codes checked every 30 s.",
+    technicalDetails: [
+      { label: "Bus", detail: "CAN on pins 6 and 14 through a TCAN3413. K-Line on pin 7 is left out of v1. Read only: the logger only sends standard OBD2 requests." },
+      { label: "Front end", detail: "PTC 1812L050/60MR, SMCJ33CA TVS and MBRS2H100T3G Schottky into an LMR51625 buck. Good enough for a personal v1; a product would need a proper surge stopper for load dump." },
+      { label: "Logging", detail: "Raw frames to a W25Q128 NOR flash as the crash-safe store, microSD on a best-effort basis with CRC'd chunks. I estimate about 8 MB per hour." },
+      { label: "Power loss", detail: "TLV3012 comparator on the input as a power-fail warning, 1000 µF of holdup (about 54 mJ) to finish the write." },
+      { label: "Cost", detail: "About $41 a board from DigiKey at quantity 10, or about $29 through JLCPCB, at December 2026 prices." },
+    ],
+    objective:
+      "Learn CAN and automotive power on a car I own, and collect enough data to try catching faults early: first simple baselines and drift tracking, then a small int8 model on the ESP32-S3. I'll judge that by false alarms per 100 hours of driving and how much warning it gives.",
+    architecture:
+      "OBD2 power goes through the protection chain to the buck, and the CAN pair goes through the ESD diode and choke to the transceiver and into the ESP32-S3. The NOR flash, SD card, IMU and GPS hang off the ESP32, and a TPS22917 load switch lets it turn off the peripheral rail. I started the schematic on December 2, 2026 and haven't ordered boards yet.",
+    images: [
+      { src: "/assets/obd-logger/obd-block-diagram.png", alt: "Block diagram of the OBD2 logger: OBD2 port through fuse, TVS and Schottky to a buck and ESP32-S3; CAN pins through ESD diode and choke to a TCAN3413; flash, microSD, IMU, GPS and USB-C on the ESP32", caption: "Planned v1 block diagram", aspect: "landscape" },
+    ],
+    seoTitle: "ESP32-S3 OBD2 CAN Logger PCB Design (In Progress) | Ethan Suttor",
+    seoDescription:
+      "Design of a read-only ESP32-S3 OBD2 logger for a 2009 Honda CR-V: CAN transceiver, automotive input protection, power-fail holdup and crash-safe flash logging.",
+    keywords: ["OBD2", "CAN bus", "ESP32-S3", "Automotive electronics", "PCB design", "Data logger", "TCAN3413", "Load dump protection"],
+    datePublished: "2026-12-15",
+    dateModified: "2026-12-15",
   },
 ];
 
