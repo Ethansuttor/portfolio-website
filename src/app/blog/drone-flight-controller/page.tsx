@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { buildLog, buildStatus, type LogBlock, type LogMedia } from "@/lib/buildLog";
+import { buildLog, buildStatus, processLessons, type LogBlock, type LogMedia } from "@/lib/buildLog";
 import { getProjectBySlug } from "@/lib/projects";
 import { BUILD_LOG_HREF } from "@/lib/site";
 import { JsonLd } from "@/components/JsonLd";
@@ -123,8 +123,8 @@ export default function DroneBuildLogPage() {
           </h1>
           <div className="flex flex-col gap-4 max-w-3xl">
             <p className="text-on-surface/85 text-base md:text-lg leading-relaxed">
-              An STM32F405 flight controller for a 4S freestyle quad, running Betaflight off a target I
-              wrote. I started it to find out whether I could take an embedded system from a blank
+              An STM32F405 flight controller for a 4S freestyle quad, running Betaflight on a custom target I
+              created. I started it to find out whether I could take an embedded system from a blank
               schematic to something that actually flies.
             </p>
             <p className="text-on-surface/70 text-sm md:text-base leading-relaxed">
@@ -134,6 +134,18 @@ export default function DroneBuildLogPage() {
               to reverse engineer to get recording.
             </p>
           </div>
+
+          {/* Lessons */}
+          <aside aria-labelledby="process-lessons" className="mt-10 max-w-3xl p-5 rounded-md bg-primary/[0.07] border border-primary/30">
+            <h2 id="process-lessons" className="block silk text-primary mb-3">
+              Mistakes that changed my process
+            </h2>
+            <ol className="flex flex-col gap-2 list-decimal pl-5 text-on-surface/90 text-sm md:text-base leading-relaxed">
+              {processLessons.map((lesson) => (
+                <li key={lesson}>{lesson}</li>
+              ))}
+            </ol>
+          </aside>
 
           {/* Status band */}
           <dl className="mt-10 max-w-3xl grid grid-cols-1 sm:grid-cols-3 rounded-md border border-outline-variant bg-surface-container-low divide-y sm:divide-y-0 sm:divide-x divide-outline-variant">

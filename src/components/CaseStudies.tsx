@@ -136,7 +136,7 @@ export function ProjectCard({
 }
 
 export function CaseStudies() {
-  const [heroProject, ...rest] = allProjects;
+  const [heroProject, ...rest] = allProjects.filter((p) => !p.hideOnHome);
   const gridProjects = rest.filter((p) => p.featured);
   const moreProjects = rest.filter((p) => !p.featured);
 

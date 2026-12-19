@@ -172,7 +172,7 @@ function BoardPhoto() {
 
 const facts = [
   { label: "Working", value: "Project engineer (part-time), Gaylor Electric" },
-  { label: "Most interested in", value: "PCB design, embedded firmware, FPGAs" },
+  { label: "Most interested in", value: "PCB design, embedded firmware" },
 ];
 
 export function Hero() {
@@ -191,8 +191,9 @@ export function Hero() {
           </h1>
 
           <p className="mt-8 max-w-xl text-lg sm:text-xl md:text-[1.35rem] leading-snug text-on-surface">
-            I lay out circuit boards and write the firmware that runs on them. The board in the photo is IRIS, a drone flight
-            controller I designed in KiCad.
+            I&apos;m a senior electrical engineering student at the University of Louisville, graduating December 2027. I
+            design PCBs and embedded systems, and I&apos;m looking for a Summer 2027 internship in PCB design or embedded
+            hardware. The board in the photo is IRIS, a drone flight controller I designed in KiCad.
           </p>
 
           <div className="mt-10 flex flex-wrap items-center gap-3">

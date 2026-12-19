@@ -78,7 +78,11 @@ const nextConfig: NextConfig = {
   // browser forever, which would strand anyone who followed it if a handle
   // ever changes.
   async redirects() {
-    return [{ source: "/instagram", destination: INSTAGRAM_URL, permanent: false }];
+    return [
+      { source: "/instagram", destination: INSTAGRAM_URL, permanent: false },
+      // The FPGA project was renamed to match what it actually is. Keep old links working.
+      { source: "/projects/fpga-hierarchical-alu", destination: "/projects/vhdl-up-down-counter-basys3", permanent: true },
+    ];
   },
 };
 

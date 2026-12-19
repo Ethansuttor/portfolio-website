@@ -27,7 +27,7 @@ const SUMMARY =
   `${PERSON_NAME} is a senior Electrical Engineering student at the ${SCHOOL_NAME} ` +
   "(Louisville, Kentucky, USA). He works on the hardware side: PCB design in KiCad, embedded firmware in C " +
   "on STM32 and AVR microcontrollers, FPGA design in VHDL, and CMOS VLSI layout. His flagship project is a " +
-  "custom STM32F405 drone flight controller that he designed, assembled, wrote a Betaflight target for, and flew.";
+  "custom STM32F405 drone flight controller that he designed, assembled, created a custom Betaflight target for, and flew.";
 
 const CONTACT = [
   `- Email: ${EMAIL}`,

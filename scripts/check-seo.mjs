@@ -20,7 +20,7 @@ const routes = {
 for (const slug of [
   "custom-drone-flight-controller",
   "dual-factor-hardware-security",
-  "fpga-hierarchical-alu",
+  "vhdl-up-down-counter-basys3",
   "cmos-vlsi-physical-layout",
   "autonomous-vision-guided-robotics",
   "kicad-hot-loop-analyzer",

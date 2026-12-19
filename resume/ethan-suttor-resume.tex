@@ -1,0 +1,123 @@
+% Source for public/ethan-suttor-resume.pdf.
+% Build:  npm run resume   (needs Tectonic: https://tectonic-typesetting.github.io)
+% Keep the SKILLS section in step with skillCategories in src/lib/profile.ts.
+% Export once from this file. Never edit or re-save the PDF in another tool:
+% that is what stacked duplicate text layers into the old one.
+\documentclass[9pt,letterpaper]{extarticle}
+
+\usepackage{fontspec}            % Latin Modern OpenType: real Unicode text layer
+% Latin Modern OpenType at its design sizes, like the original. Common
+% ligatures (fi, ff, fl) are off so ATS text extraction reads plain letters.
+\setmainfont{lmroman10-regular.otf}[
+  Ligatures={TeX,NoCommon},
+  SizeFeatures={{Size=-9.5,Font=lmroman9-regular.otf},{Size=9.5-11,Font=lmroman10-regular.otf},{Size=11-,Font=lmroman12-regular.otf}},
+  BoldFont=lmroman10-bold.otf,
+  BoldFeatures={SizeFeatures={{Size=-9.5,Font=lmroman9-bold.otf},{Size=9.5-11,Font=lmroman10-bold.otf},{Size=11-,Font=lmroman12-bold.otf}}},
+  ItalicFont=lmroman9-italic.otf,
+  BoldItalicFont=lmroman10-bolditalic.otf]
+\usepackage[margin=0.647in,top=0.36in,bottom=0.4in]{geometry}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Ethan Suttor Resume},
+  pdfauthor={Ethan Suttor},
+  pdfsubject={Electrical engineering student resume: PCB design and embedded hardware},
+  pdfkeywords={PCB design, KiCad, schematic capture, PCB layout, embedded hardware, embedded C, STM32, board bring-up, power electronics, VHDL, FPGA}
+}
+
+\definecolor{accent}{HTML}{0B6E4F}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\linespread{1.0}
+
+\titleformat{\section}{\color{accent}\fontsize{10}{12}\selectfont\bfseries}{}{0pt}{\MakeUppercase}[\vspace{1pt}\titlerule]
+\titlespacing*{\section}{0pt}{8pt}{5pt}
+
+\setlist[itemize]{leftmargin=1.5em,label={\textbullet},topsep=1pt,itemsep=0pt,parsep=0pt,partopsep=0pt}
+
+% \entry{Bold left}{right}
+\newcommand{\entry}[2]{\textbf{#1}\hfill #2\par}
+\newcommand{\role}[1]{\textit{#1}\par}
+
+\begin{document}
+
+\begin{center}
+  {\fontsize{17}{20}\selectfont\bfseries Ethan Suttor}\par\vspace{3pt}
+  Louisville, KY~~\textperiodcentered~~\href{mailto:ethan.suttor@louisville.edu}{ethan.suttor@louisville.edu}%
+~~\textperiodcentered~~\href{https://linkedin.com/in/ethan-suttor}{linkedin.com/in/ethan-suttor}%
+~~\textperiodcentered~~\href{https://ethansuttor.com}{ethansuttor.com}\par
+\end{center}
+\vspace{-6pt}
+
+\section{Education}
+\entry{University of Louisville, J.B. Speed School of Engineering}{Expected December 2027}
+B.S. Electrical Engineering\par
+Relevant coursework: VLSI Design, Semiconductor Device Fundamentals, Electronics I and II, Electromagnetics, Network Analysis I and II, Logic Design\par
+
+\section{Projects}
+\entry{Custom Quadcopter Flight Controller, v1 (STM32F405)}{May 2026 to September 2026}
+\begin{itemize}
+  \item Designed an 80 x 80 mm, 4 layer flight controller PCB in KiCad: STM32F405 MCU, BMI270 IMU on SPI, SPI flash for flight logs, USB C, battery voltage sensing, and a TPS5450 buck that makes 5 V from a 4S pack (measured 4.98 V at 15.58 V in).
+  \item Designed around an off the shelf 4 in 1 ESC and open source Betaflight firmware: worked out the ESC pinout and interface, then built a custom Betaflight target for the board.
+  \item Assembled the board with solder paste and hot plate reflow, then powered it up in stages through nine test jumpers, checking each rail before it fed the next.
+  \item Flew it on a 790 g, 5 inch quadcopter with a self designed 3D printed frame with individually replaceable motor arms.
+  \item Root caused a flash chip that would not detect: its ID was missing from the firmware device table, found with a debug build after first suspecting the hardware.
+  \item Reviewed blackbox flight logs and traced uneven motor output to one motor running 13 percent above the other three.
+\end{itemize}
+\vspace{3pt}
+\entry{IRIS Flight Controller, v2}{October 2026 to Present}
+\begin{itemize}
+  \item Designed a 55 x 55 mm, 4 layer second revision with 53 percent less board area, adding a barometer, 16 MB flash, 3S to 4S input, a camera header, and headers for GPS, compass, and optical flow. Cut from two 3.3 V regulators to one after testing v1 with the IMU on the main rail.
+  \item Brought it up in November 2026 on the first board revision: MCU, USB, flash, and barometer worked on first power. Ruled out firmware on a missing IMU by flashing the v1 build, then fixed it with a board reflow. GPS lock confirmed.
+  \item Reverse engineered a salvaged Hubsan camera board's UART protocol so the flight controller starts and stops SD recording and takes photos, with live video through the salvaged 5.8 GHz transmitter.
+\end{itemize}
+\vspace{3pt}
+\textbf{10 bit Up/Down Counter (VHDL, Basys3 FPGA)}\par
+\begin{itemize}
+  \item Designed in VHDL and verified on hardware, counting 0 to 1000 under switch and button control.
+\end{itemize}
+
+\section{Experience}
+\entry{Gaylor Electric,\mdseries\ Sellersburg, IN}{May 2026 to Present}
+\role{Engineering Co-op, then Project Engineer (part time)}
+\begin{itemize}
+  \item Built a Safety and Performance Token program that tracks and rewards jobsite safety across 2 active projects.
+  \item Built Microsoft Copilot Studio tools to automate external supplier document workflows.
+  \item Supported proposal budgeting and material procurement on electrical construction projects.
+\end{itemize}
+\vspace{3pt}
+\entry{River City Rocketry,\mdseries\ UofL competition rocketry team}{Present}
+\begin{itemize}
+  \item Contribute to the electrical avionics of the team's main competition rocket, flown at an annual collegiate launch competition.
+  \item Level 1 High Power Rocketry certified: built, flew, and safely recovered a high power rocket to qualify for H and I class motors.
+\end{itemize}
+\vspace{3pt}
+\entry{Speed Center for Innovation,\mdseries\ Louisville, KY}{January 2026 to May 2026}
+\role{Student Worker, Electronics Workstation}
+\begin{itemize}
+  \item Ran the electronics bench and worked alongside students to debug their PCB and embedded projects: soldering, circuit troubleshooting, and test equipment use.
+  \item Helped student project teams choose components and find faults in their designs.
+\end{itemize}
+\vspace{3pt}
+\entry{Engineering Living and Learning Community,\mdseries\ Louisville, KY}{January 2025 to Present}
+\role{Peer Mentor}
+\begin{itemize}
+  \item Mentor first year engineering students and run two engagement events per semester.
+\end{itemize}
+
+\section{Skills}
+\textbf{PCB design:} KiCad schematic capture and 4 layer PCB layout, custom footprints, ERC and DRC, design for hand assembly\par
+\textbf{Power:} power tree design, DC-DC buck converter (TPS5450), LDO regulators\par
+\textbf{Bench:} oscilloscope, multimeter, bench supply, SMD soldering, hot plate reflow, staged board bring up and debug\par
+\textbf{Embedded hardware:} C (bare metal), STM32F4 (ARM Cortex-M4), AVR (ATmega328PB), ESP32, Arduino, Betaflight target configuration, SPI, I2C, UART, SWD, DMA, timers and PWM\par
+\textbf{Digital and IC design:} VHDL, Vivado, Basys3 FPGA, Tanner EDA (L-Edit, S-Edit, T-Spice), DRC and LVS\par
+\textbf{Mechanical:} SolidWorks (NOCTI CAD certified), 3D printing\par
+
+\section{Activities}
+IEEE, Executive Officer~~\textperiodcentered~~Speed School Student Council, Director of Society Relations~~\textperiodcentered~~Sigma Chi, Tribune Chair~~\textperiodcentered~~Raise Red, 2 years (\$1,500+ raised)\par
+
+\end{document}
