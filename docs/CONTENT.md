@@ -128,7 +128,7 @@ Currently I am working part-time as a project engineer at Gaylor Electric in sou
 
 ---
 
-### 3. FPGA Hierarchical ALU & 7-Segment Display Controller
+### 3. VHDL Up/Down Counter and 7-Segment Controller, Basys3
 **Tag:** Academic Capstone — Digital Design
 **Featured:** Yes (Index 03)
 **GitHub:** https://github.com/Ethansuttor/ECE-510-511-FPGA

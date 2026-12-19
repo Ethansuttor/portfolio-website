@@ -134,6 +134,20 @@ export function ProjectArticle({ project, headingLevel = "h2", href }: ProjectAr
             </p>
           </section>
 
+          {project.authorship && (
+            <section>
+              <SectionLabel as={Sub}>Who did what</SectionLabel>
+              <dl className="flex flex-col gap-3 text-on-surface/90 text-sm md:text-base leading-relaxed">
+                {project.authorship.map((item) => (
+                  <div key={item.label}>
+                    <dt className="font-semibold text-on-surface">{item.label}</dt>{" "}
+                    <dd>{item.detail}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
+
           {project.objective && (
             <section>
               <SectionLabel as={Sub}>Objective</SectionLabel>

@@ -42,6 +42,13 @@ export type BuildLogEntry = {
  *  entries so it gets updated in the same edit as each new one. */
 export const buildStatus = "v1 flying, v2 (IRIS) built and running on the bench";
 
+/** Shown above the entries. Each one is a mistake from the log below. */
+export const processLessons = [
+  "Check for shorts with the board unpowered before it ever sees power. I skipped that on v2 and got lucky.",
+  "Back up firmware before overwriting it. My camera launcher overwrote Hubsan's original 2016 app, I hadn't saved a copy, and it's gone.",
+  "Write the prediction down before swapping builds. On v2 I wrote down what v1's build would show if my target was wrong and what it would show if the hardware was, then flashed it. It didn't find the gyro, so it was hardware.",
+];
+
 export const buildLog: BuildLogEntry[] = [
   {
     slug: "compass-wont-talk",

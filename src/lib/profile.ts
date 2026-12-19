@@ -25,7 +25,7 @@ export const experience: TimelineEntry[] = [
       "I started as an engineering co-op on active electrical construction jobs and stayed on part-time as a project engineer. Most of the work is proposal budgets, material procurement and jobsite safety tracking.",
     highlights: [
       "Built a safety and performance token program that tracks and rewards jobsite safety across 2 active projects",
-      "Built AI automation tools in Microsoft Copilot Studio that cut the time spent filling out external supplier documents by 60%",
+      "Built Microsoft Copilot Studio tools to automate external supplier document workflows",
     ],
   },
   {
@@ -46,8 +46,7 @@ export const experience: TimelineEntry[] = [
     role: "Director of Digital Information",
     company: "Student Government Association",
     location: "University of Louisville",
-    description:
-      "I look after SGA's digital information, and I've been working on a redesign of the SGA website in Next.js.",
+    description: "I look after SGA's digital information.",
   },
   {
     period: "Jan 2026",
@@ -101,46 +100,68 @@ export const experience: TimelineEntry[] = [
   },
 ];
 
+/** One list for the site and the resume: keep this in step with the SKILLS
+ *  section of resume/ethan-suttor-resume.tex (built to public/ethan-suttor-resume.pdf). */
 export const skillCategories = [
   {
-    title: "Hardware design and analysis",
+    title: "PCB design",
     skills: [
-      "PCB design (KiCad, Altium)",
+      "KiCad schematic capture",
+      "4 layer PCB layout",
+      "Custom footprints",
+      "ERC and DRC",
+      "Design for hand assembly",
+    ]
+  },
+  {
+    title: "Power",
+    skills: [
       "Power tree design",
-      "System architecture",
-      "Tanner EDA (L-Edit, S-Edit, T-Spice)",
-      "DRC and LVS checks",
-      "SolidWorks",
-      "Oscilloscopes",
-      "Logic analyzers",
+      "DC-DC buck converter (TPS5450)",
+      "LDO regulators",
     ]
   },
   {
-    title: "Firmware and logic",
+    title: "Bench",
     skills: [
-      "C",
-      "C++",
-      "VHDL",
-      "STM32 (Cortex-M4)",
+      "Oscilloscope",
+      "Multimeter",
+      "Bench supply",
+      "SMD soldering",
+      "Hot plate reflow",
+      "Staged board bring-up and debug",
+    ]
+  },
+  {
+    title: "Embedded hardware",
+    skills: [
+      "C (bare metal)",
+      "STM32F4 (ARM Cortex-M4)",
       "AVR (ATmega328PB)",
-      "ESP32 / Arduino",
-      "SPI / I2C / UART / PWM",
-      "USB CDC",
-      "DMA and timers",
-      "Interrupt handlers (ISRs)",
-      "Betaflight",
+      "ESP32",
+      "Arduino",
+      "Betaflight target configuration",
+      "SPI / I2C / UART",
+      "SWD",
+      "DMA",
+      "Timers and PWM",
     ]
   },
   {
-    title: "Systems and tools",
+    title: "Digital and IC design",
     skills: [
-      "Xilinx Vivado 2024.2",
-      "Linux (POSIX, IPC)",
-      "Python",
-      "MATLAB",
-      "OpenCV",
-      "Git",
-      "Soldering and SMD reflow",
+      "VHDL",
+      "Vivado",
+      "Basys3 FPGA",
+      "Tanner EDA (L-Edit, S-Edit, T-Spice)",
+      "DRC and LVS",
+    ]
+  },
+  {
+    title: "Mechanical",
+    skills: [
+      "SolidWorks (NOCTI CAD certified)",
+      "3D printing",
     ]
   }
 ];
