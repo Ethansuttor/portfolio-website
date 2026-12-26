@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BackLink } from "@/components/BackLink";
+import { AI_POLICY_HREF } from "@/lib/aiPolicy";
 import { EMAIL, RESUME_HREF } from "@/lib/site";
 
 type BackProps = { backHref: string; backLabel: string };
@@ -37,6 +38,9 @@ export function SubpageFooter({ backHref, backLabel }: BackProps) {
       <a href={`mailto:${EMAIL}`} className="text-sm text-on-surface-variant hover:text-primary transition-colors py-3 inline-block">
         Email me
       </a>
+      <Link href={AI_POLICY_HREF} className="text-sm text-on-surface-variant hover:text-primary transition-colors py-3 inline-block">
+        AI policy
+      </Link>
       <a href="#" className="text-sm text-on-surface-variant hover:text-primary transition-colors py-3 inline-block">
         ↑ Top
       </a>

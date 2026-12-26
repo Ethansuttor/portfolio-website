@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { AI_POLICY_HREF, AI_POLICY_UPDATED } from "@/lib/aiPolicy";
 import { allProjects } from "@/lib/projects";
 import { BUILD_LOG_HREF, SITE_URL } from "@/lib/site";
 import { BUILD_LOG_MODIFIED, PROJECTS_LAST_MODIFIED, SITE_LAST_MODIFIED } from "@/lib/seo";
@@ -37,6 +38,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: BUILD_LOG_MODIFIED,
       changeFrequency: "weekly",
       priority: 0.8,
+    },
+    {
+      url: `${SITE_URL}${AI_POLICY_HREF}`,
+      lastModified: AI_POLICY_UPDATED,
+      changeFrequency: "yearly",
+      priority: 0.2,
     },
   ];
 }

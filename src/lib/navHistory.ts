@@ -34,6 +34,7 @@ export function labelForPath(pathname: string): string {
   if (pathname === "/") return "Home";
   if (pathname === "/projects") return "All Projects";
   if (pathname.startsWith("/projects/")) return "The Project";
+  if (pathname === "/ai-policy") return "AI Policy";
   if (pathname.startsWith("/blog/")) return "Build Log";
   return "Back";
 }

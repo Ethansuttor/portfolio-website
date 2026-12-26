@@ -3,7 +3,8 @@
  * Checks the prerendered output of `next build` for the SEO/GEO basics:
  * per-route title/description length, canonical, Open Graph and Twitter tags,
  * exactly one <h1>, alt on every <img>, parseable JSON-LD of the right types,
- * and the robots.txt / sitemap.xml / llms.txt / llms-full.txt files.
+ * the AI policy (training crawlers blocked, search crawlers allowed), and the
+ * robots.txt / sitemap.xml / llms.txt / llms-full.txt files.
  *
  * Usage: npm run build && npm run check:seo
  */
@@ -16,6 +17,7 @@ const routes = {
   "/": { file: "index.html", types: ["Person", "WebSite", "ProfilePage"] },
   "/projects": { file: "projects.html", types: ["CollectionPage", "ItemList", "BreadcrumbList"] },
   "/blog/drone-flight-controller": { file: "blog/drone-flight-controller.html", types: ["TechArticle", "Blog", "BlogPosting", "BreadcrumbList"] },
+  "/ai-policy": { file: "ai-policy.html", types: ["WebPage", "BreadcrumbList"] },
 };
 for (const slug of [
   "custom-drone-flight-controller",
@@ -117,8 +119,21 @@ console.log("\nstatic files");
 const robots = body("robots.txt");
 if (!robots) fail("robots.txt", "missing");
 else {
-  for (const bot of ["Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-Web", "PerplexityBot", "Applebot-Extended", "Google-Extended"]) {
-    if (!robots.includes(`User-Agent: ${bot}`)) fail("robots.txt", `no rule for ${bot}`);
+  // The group of rules that names a crawler, as lines. Each must be in exactly one.
+  const groups = robots.split(/\n\s*\n/).map((g) => g.split("\n"));
+  const rulesFor = (bot) => {
+    const matches = groups.filter((g) => g.includes(`User-Agent: ${bot}`));
+    if (matches.length !== 1) fail("robots.txt", `${bot} is in ${matches.length} groups, expected 1`);
+    return matches[0] ?? [];
+  };
+  for (const bot of ["Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "Claude-SearchBot", "PerplexityBot", "*"]) {
+    const rules = rulesFor(bot);
+    if (!rules.includes("Allow: /") || rules.includes("Disallow: /")) fail("robots.txt", `${bot} should be allowed`);
+  }
+  // Promised by /ai-policy: no AI training.
+  for (const bot of ["__usage_ai-training", "GPTBot", "ClaudeBot", "Google-Extended", "Applebot-Extended", "meta-externalagent", "CCBot"]) {
+    const rules = rulesFor(bot);
+    if (!rules.includes("Disallow: /") || rules.includes("Allow: /")) fail("robots.txt", `${bot} should be blocked`);
   }
   if (!robots.includes(`Sitemap: ${SITE}/sitemap.xml`)) fail("robots.txt", "no Sitemap line");
   console.log("  robots.txt ok");

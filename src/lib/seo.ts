@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { allProjects, type Project } from "@/lib/projects";
+import { AI_POLICY_HREF, AI_POLICY_UPDATED } from "@/lib/aiPolicy";
 import { buildLog } from "@/lib/buildLog";
 import {
   BUILD_LOG_HREF,
@@ -78,6 +79,10 @@ export const BUILD_LOG_TITLE = "STM32F405 Flight Controller PCB Build Log | Etha
 export const BUILD_LOG_DESCRIPTION =
   "Build log of a custom STM32F405 flight controller: TPS5450 power, BMI270 IMU, Betaflight targets, DMA debugging, v2 bring-up and a reverse-engineered camera.";
 
+export const AI_POLICY_TITLE = "AI Policy: No Training on This Site's Content | Ethan Suttor";
+export const AI_POLICY_DESCRIPTION =
+  "Nothing on ethansuttor.com may be used to train AI models. Search engines and AI assistants can still read and link to pages to answer someone's question.";
+
 // ---------------------------------------------------------------------------
 // JSON-LD. Every node about Ethan points at one Person @id, so search engines
 // and LLMs resolve the whole site to a single entity.
@@ -128,6 +133,7 @@ function websiteNode() {
     inLanguage: "en-US",
     author: personRef,
     publisher: personRef,
+    usageInfo: abs(AI_POLICY_HREF),
   };
 }
 
@@ -224,6 +230,32 @@ export function projectsJsonLd() {
       breadcrumbNode("/projects", [
         { name: "Home", path: "/" },
         { name: "Projects", path: "/projects" },
+      ]),
+      { "@type": "Person", "@id": PERSON_ID, name: PERSON_NAME, url: SITE_URL },
+    ],
+  };
+}
+
+export function aiPolicyJsonLd() {
+  const url = abs(AI_POLICY_HREF);
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${url}#page`,
+        url,
+        name: AI_POLICY_TITLE,
+        description: AI_POLICY_DESCRIPTION,
+        isPartOf: { "@id": WEBSITE_ID },
+        author: personRef,
+        dateModified: AI_POLICY_UPDATED,
+        inLanguage: "en-US",
+        breadcrumb: { "@id": `${url}#breadcrumb` },
+      },
+      breadcrumbNode(AI_POLICY_HREF, [
+        { name: "Home", path: "/" },
+        { name: "AI policy", path: AI_POLICY_HREF },
       ]),
       { "@type": "Person", "@id": PERSON_ID, name: PERSON_NAME, url: SITE_URL },
     ],
