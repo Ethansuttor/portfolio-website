@@ -84,10 +84,12 @@ src/
     blog/drone-flight-controller/
       page.tsx            Flight controller build log (content in lib/buildLog.ts)
     api/contact/route.ts  Contact form handler
+    ai-policy/page.tsx    AI policy (text and blocked crawlers in lib/aiPolicy.ts)
     sitemap.ts robots.ts  SEO routes
   components/             Section and UI components
   lib/
     projects.ts           All project content lives here
+    aiPolicy.ts           AI policy text and the training crawlers robots.txt blocks
     site.ts               Shared constants (resume path, social URLs, inbox)
     contact.ts            Field limits shared by the form and its API route
     glowTheme.ts          BorderGlow tuning for the project cards

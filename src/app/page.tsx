@@ -8,6 +8,7 @@ import { AboutMe } from "@/components/AboutMe";
 import { Contact } from "@/components/Contact";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { AI_POLICY_HREF } from "@/lib/aiPolicy";
 import { BUILD_LOG_HREF, GITHUB_URL, LINKEDIN_URL } from "@/lib/site";
 import { HOME_DESCRIPTION, HOME_TITLE, homeJsonLd, pageMetadata } from "@/lib/seo";
 import { JsonLd } from "@/components/JsonLd";
@@ -69,6 +70,9 @@ export default function Home() {
             <a className={footerLinkClass} href="/llms.txt">
               llms.txt
             </a>
+            <Link className={footerLinkClass} href={AI_POLICY_HREF}>
+              AI policy
+            </Link>
             <a className={footerLinkClass} href="#top">
               ↑ Top
             </a>

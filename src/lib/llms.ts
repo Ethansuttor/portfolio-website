@@ -6,6 +6,7 @@
  * llms-full.txt is the whole portfolio as one Markdown file, so an agent can
  * read everything in a single fetch.
  */
+import { AI_POLICY_HREF, AI_POLICY_STATEMENT } from "@/lib/aiPolicy";
 import { allProjects, type Project } from "@/lib/projects";
 import { buildLog, buildStatus, type LogBlock } from "@/lib/buildLog";
 import { experience, skillCategories } from "@/lib/profile";
@@ -29,6 +30,11 @@ const SUMMARY =
   "on STM32 and AVR microcontrollers, FPGA design in VHDL, and CMOS VLSI layout. His flagship project is a " +
   "custom STM32F405 drone flight controller that he designed, assembled, wrote a Betaflight target for, and flew.";
 
+/** Goes at the top of both files: they're the easiest copy of the site to scrape. */
+const USAGE =
+  `Usage: ${AI_POLICY_STATEMENT} That includes this file. Reading it to answer someone's question is fine. ` +
+  `Full policy: ${abs(AI_POLICY_HREF)}`;
+
 const CONTACT = [
   `- Email: ${EMAIL}`,
   `- GitHub: ${GITHUB_URL}`,
@@ -48,6 +54,8 @@ export function llmsTxt() {
     `# ${PERSON_NAME}: Electrical Engineering Portfolio`,
     "",
     `> ${SUMMARY}`,
+    "",
+    USAGE,
     "",
     `Role: ${JOB_TITLE}. Currently a part-time project engineer at Gaylor Electric.`,
     "",
@@ -139,6 +147,8 @@ export function llmsFullTxt() {
     `# ${PERSON_NAME}: Electrical Engineering Portfolio (full text)`,
     "",
     `> ${SUMMARY}`,
+    "",
+    USAGE,
     "",
     `Source: ${abs("/")}. Last updated ${SITE_LAST_MODIFIED}. A shorter index is at ${abs("/llms.txt")}.`,
     "",
